@@ -5,7 +5,6 @@ import { curriculum as curriculumRu, tracks as tracksRu } from './data/curriculu
 import { questions as questionsRu } from './data/questions.js';
 import { curriculumEn, tracksEn, questionsEn } from './data/english-content.js';
 import { localizeDocument, translateUiText } from './i18n.js';
-import { market } from './data/market.js';
 import { worldMap } from './data/world-map.js';
 import { isAgency, sectorOf } from './sectors.js';
 
@@ -25,7 +24,7 @@ const state = {
   mode: modeFromHash(),
   locale: saved.locale === 'en' ? 'en' : 'ru',
   learnView: saved.learnView || 'roadmap',
-  jobSearch: '', jobSearchDraft: '', type: 'all', company: 'all', format: 'all', level: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false,
+  jobSearch: '', jobSearchDraft: '', type: 'all', company: 'all', format: 'all', level: 'all', fresh: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false,
   companySearch: '', companySearchDraft: '', companyOpenFirst: true,
   favoritesOnly: false,
   track: saved.locale === 'en' ? 'All' : 'Все', theorySearch: '', theorySearchDraft: '', knowledgeCategory: saved.locale === 'en' ? 'All' : 'Все', selectedTopic: null, quizCategory: savedLearningIsCurrent ? saved.quizCategory || (saved.locale === 'en' ? 'All' : 'Все') : (saved.locale === 'en' ? 'All' : 'Все'),
@@ -243,7 +242,11 @@ function jobType(j) {
   return 'manual';
 }
 
+// Publication time in ms, 0 when the source gave no date or one in an unknown format.
+const published = j => Date.parse(j.publishedAt) || 0;
+
 function filteredJobs() {
+  const since = state.fresh === 'all' ? 0 : Date.now() - state.fresh * 864e5;
   return jobs.filter(j => {
     const hay = `${j.title} ${j.company} ${j.industry||''} ${j.location} ${(j.technologies || []).join(' ')}`.toLowerCase();
     const country = state.location.startsWith('country:') ? state.location.slice(8) : '';
@@ -254,9 +257,10 @@ function filteredJobs() {
       (state.company === 'all' || companyKey(j.company) === companyKey(state.company)) &&
       (state.format === 'all' || j.format === state.format) &&
       (state.level === 'all' || j.level === state.level) &&
+      (!since || published(j) >= since) &&
       (state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote))) &&
       j.status !== 'closed';
-  }).sort((a,b) => state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : new Date(b.lastChecked||0)-new Date(a.lastChecked||0));
+  }).sort((a,b) => state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : published(b)-published(a));
 }
 
 function renderJobs() {
@@ -271,7 +275,7 @@ function renderJobs() {
     return counts;
   },new Map());
   const coveredEmployers=new Set((jobMeta.coveredCompanies||[]).map(companyKey));
-  const activeFilterCount=[state.location,state.company,state.type,state.level,state.format].filter(value=>value!=='all').length;
+  const activeFilterCount=[state.location,state.company,state.type,state.level,state.format,state.fresh].filter(value=>value!=='all').length;
   const employerOptions=employers.map(name=>{
     const count=employerCounts.get(companyKey(name))||0;
     const checked=coveredEmployers.has(companyKey(name));
@@ -301,7 +305,8 @@ function renderJobs() {
           ${select('job-type',[['all','Все роли'],['manual','Manual QA'],['aqa','Automation'],['java','Java AQA'],['sdet','SDET']],state.type)}
           ${select('job-level',[['all','Любой уровень'],['Junior','Junior'],['Middle','Middle'],['Senior','Senior'],['Lead','Lead']],state.level)}
           ${select('job-format',[['all','Любой формат'],['Remote','Remote'],['Hybrid','Hybrid'],['On-site','Офис']],state.format)}
-          ${select('job-sort',[['updated','Сначала свежие'],['fit','По совпадению']],state.sort,'wide')}
+          ${select('job-fresh',[['all','Любая дата'],['1','За сутки'],['3','За 3 дня'],['7','За неделю'],['14','За 2 недели'],['30','За месяц']],state.fresh)}
+          ${select('job-sort',[['updated','Сначала свежие'],['fit','По совпадению']],state.sort)}
         </div>
       </div>
       <div class="sidebar-results">${resetButton}</div>
@@ -324,7 +329,7 @@ function jobCard(j) {
     <div class="job-content"><div class="job-title-row"><div><span class="fit ${j.matchScore>=85?'great':''}">${j.matchScore||70}% совпадение</span><h3>${esc(j.title)}</h3></div></div>
       <div class="job-company"><span>${esc(j.location)}</span></div>
       <div class="tag-cloud job-tags">${(j.technologies||[]).slice(0,4).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-      <div class="job-meta"><span>${esc(j.industry||'Technology')}</span><span>${esc(jobCountry(j))}</span><span>${j.format||'Не указан'}</span><span>${j.level||'Уровень не указан'}</span><span>проверено ${date(j.lastChecked)}</span><span class="status-dot">${j.status==='active'?'активна':'перепроверить'}</span></div>
+      <div class="job-meta"><span>${esc(j.industry||'Technology')}</span><span>${esc(jobCountry(j))}</span><span>${j.format||'Не указан'}</span><span>${j.level||'Уровень не указан'}</span><span>${published(j)?`опубликовано ${date(j.publishedAt)}`:`проверено ${date(j.lastChecked)}`}</span><span class="status-dot">${j.status==='active'?'активна':'перепроверить'}</span></div>
     </div>
     <a class="apply" href="${esc(j.url)}" target="_blank" rel="noreferrer">Официальная вакансия <span>↗</span></a>
   </article>`;
@@ -388,9 +393,9 @@ function bindJobs() {
     renderJobs();
   });
   document.querySelector('#mobile-filter-toggle')?.addEventListener('click',()=>{state.jobFiltersOpen=!state.jobFiltersOpen;renderJobs();});
-  [['job-type','type'],['job-company','company'],['job-location','location'],['job-level','level'],['job-format','format'],['job-sort','sort']].forEach(([id,key])=>document.querySelector(`#${id}`)?.addEventListener('change',e=>rerenderWith(key,e.target.value)));
+  [['job-type','type'],['job-company','company'],['job-location','location'],['job-level','level'],['job-format','format'],['job-fresh','fresh'],['job-sort','sort']].forEach(([id,key])=>document.querySelector(`#${id}`)?.addEventListener('change',e=>rerenderWith(key,e.target.value)));
   document.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{ state.favorites.has(b.dataset.favorite)?state.favorites.delete(b.dataset.favorite):state.favorites.add(b.dataset.favorite); save(); renderJobs(); }));
-  document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',company:'all',format:'all',level:'all',location:'all'});renderJobs();}));
+  document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',company:'all',format:'all',level:'all',fresh:'all',location:'all'});renderJobs();}));
   const dialog=document.querySelector('#companies-dialog'); document.querySelector('#show-companies')?.addEventListener('click',()=>dialog.showModal()); document.querySelector('#close-dialog')?.addEventListener('click',()=>dialog.close());
   const reopenCompanies=()=>{renderJobs();document.querySelector('#companies-dialog')?.showModal();};
   document.querySelector('#company-search')?.addEventListener('input',e=>{state.companySearchDraft=e.target.value;});
@@ -503,7 +508,7 @@ const formatCount = n => new Intl.NumberFormat(state.locale === 'en' ? 'en-GB' :
 const qaJobs = n => state.locale === 'en'
   ? `${formatCount(n)} QA ${n === 1 ? 'job' : 'jobs'}`
   : `${formatCount(n)} ${{ one: 'QA-вакансия', few: 'QA-вакансии', many: 'QA-вакансий', other: 'QA-вакансии' }[new Intl.PluralRules('ru').select(n)]}`;
-const rankCompanies = counts => [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([name,count])=>({name,count,sector:sectorOf(name)}));
+const jobSector = job => sectorOf(job.company, job.industry);
 
 // Site country names to map codes; the collector writes "Czech Republic" where Intl says "Czechia".
 const mapCodeOf = (() => {
@@ -513,23 +518,26 @@ const mapCodeOf = (() => {
   return name => codes.get(name);
 })();
 
-// Countries Adzuna does not cover (Cyprus, the UAE, much of Europe) show the site's own vacancies.
+// The statistics tab counts only the site's own vacancies, newest first.
 function statsData() {
-  const site = new Map();
-  for (const job of jobs) {
-    if (job.status === 'closed') continue;
+  const live = jobs.filter(job => job.status !== 'closed').sort((a,b) => published(b) - published(a));
+  const countries = {};
+  for (const job of live) {
     for (const code of new Set(String(job.country || '').split(' / ').map(mapCodeOf))) {
-      if (code && !market.countries[code]) (site.get(code) || site.set(code, []).get(code)).push(job);
+      if (!code) continue;
+      const country = countries[code] ||= { count: 0, jobs: [] };
+      country.jobs.push(job);
+      country.count++;
     }
   }
-  const countries = { ...market.countries };
-  const world = new Map(market.world.map(c => [c.name, c.count]));
-  for (const [code, list] of site) {
-    const companies = list.reduce((m, j) => isAgency(j.company) ? m : m.set(j.company, (m.get(j.company) || 0) + 1), new Map());
-    countries[code] = { count: list.length, companies: rankCompanies(companies), jobs: list };
-    companies.forEach((n, name) => world.set(name, (world.get(name) || 0) + n));
+  // Recruitment agencies are not employers, so they stay out of the company ranking.
+  const companies = new Map();
+  for (const job of live) {
+    if (isAgency(job.company, job.industry)) continue;
+    const company = companies.get(job.company) || companies.set(job.company, { name: job.company, count: 0, sector: jobSector(job) }).get(job.company);
+    company.count++;
   }
-  return { countries, world: rankCompanies(world) };
+  return { countries, world: [...companies.values()].sort((a,b) => b.count - a.count || a.name.localeCompare(b.name)) };
 }
 
 function renderStats() {
@@ -550,14 +558,11 @@ function renderStats() {
   const bar = (count, most) => `<span class="stats-bar"><i style="width:${Math.max(4, count / most * 100)}%"></i></span>`;
   let groups;
   if (scope.jobs) {
-    // A country outside Adzuna lists every vacancy the site has there, banks and trading firms first.
-    groups = sectors.map(([sector,title]) => [sector, title, scope.jobs.filter(j => sectorOf(j.company) === sector)
+    // A selected country lists every vacancy the site has there, banks and trading firms first.
+    groups = sectors.map(([sector,title]) => [sector, title, scope.jobs.filter(j => jobSector(j) === sector)
       .map(j => `<li><a class="stats-vacancy" href="${esc(j.url)}" target="_blank" rel="noreferrer"><b>${esc(j.company)}</b><span>${esc(j.title)}</span></a></li>`)]);
   } else {
-    const rows = sector => scope.companies.filter(c => c.sector === sector).slice(0, rowsShown);
-    const finance = sectors.slice(0, 2).map(([sector,title]) => [sector, title, rows(sector)]);
-    // With no banks or brokers hiring, the other employers are shown instead of empty lists.
-    const lists = finance.some(([,,r]) => r.length) ? finance : [[...sectors[2], rows('other')]];
+    const lists = sectors.map(([sector,title]) => [sector, title, scope.companies.filter(c => c.sector === sector).slice(0, rowsShown)]);
     const most = Math.max(1, ...lists.flatMap(([,,r]) => r.map(c => c.count)));
     groups = lists.map(([sector,title,r]) => [sector, title, r.map(c => `<li class="stats-row"><span class="stats-company">${esc(c.name)}</span>${bar(c.count, most)}<b>${c.count}</b></li>`)]);
   }
