@@ -16,9 +16,9 @@ const listingPattern=/\b(?:careers?|jobs?|vacanc(?:y|ies)|positions?|open roles?
 const editorialPathPattern=/\/(?:blog|news|article|articles|insights|press|stories)(?:\/|$)/i;
 const sharedAtsPattern=/(?:greenhouse\.io|lever\.co|ashbyhq\.com|myworkdayjobs\.com|smartrecruiters\.com|workable\.com|bamboohr\.com|jobvite\.com|teamtailor\.com)$/i;
 // Priority countries go first so the maxCandidates cut never drops them. They are small markets,
-// so one combined query per country over the past week; known companies are skipped anyway.
+// so one combined query per country over the past month; known companies are skipped anyway.
 const searches=[
-  ...priorityCountries.map(({name,geoId})=>['QA OR AQA OR SDET OR "test automation"',name,false,geoId,'r604800']),
+  ...priorityCountries.map(({name,geoId})=>['QA OR AQA OR SDET OR "test automation"',name,false,geoId,'r2592000']),
   ['QA Engineer','European Union',false],
   ['AQA Engineer','European Union',false],
   ['SDET','European Union',false],
@@ -267,8 +267,10 @@ for(const [keyword,location,remote,geoId,postedWithin='r86400'] of searches) {
       await sleep(8000);
       return fetchText(url.href);
     });
-    discoveredJobs.push(...parseCards(page.html).map(job=>({...job,remote})));
-    console.log(`✓ LinkedIn ${keyword} · ${location}`);
+    const cards=parseCards(page.html);
+    discoveredJobs.push(...cards.map(job=>({...job,remote})));
+    const fresh=new Set(cards.filter(job=>!knownNames.has(companyKey(job.company))).map(job=>companyKey(job.company)));
+    console.log(`✓ LinkedIn ${keyword} · ${location}: ${cards.length} QA cards, ${fresh.size} new companies`);
   } catch(error) {
     console.warn(`× LinkedIn ${keyword} · ${location}: ${error.message}`);
   }
