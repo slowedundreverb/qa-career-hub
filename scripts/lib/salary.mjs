@@ -23,13 +23,17 @@ const periodWords = [
 ];
 
 const gross = /\bgross\b|brutto|брутто|до вычета|до налогов/i;
-const net = /\bnet(?:to)?\b|нетто|на руки|после вычета/i;
+const net = /(?<![.\w])net(?:to)?\b|нетто|на руки|после вычета/i; // not ".NET"
+const sentenceEnd = /[.!?;]\s|\n/;
 
-// Distance from the range to the nearest hit of re in the text before/after it; Infinity when absent.
-const gap = (re, before, after) => {
-  const b = [...before.matchAll(new RegExp(re, 'gi'))].pop();
-  const a = after.search(re);
-  return Math.min(b ? before.length - (b.index + b[0].length) : Infinity, a < 0 ? Infinity : a);
+// Distance from the range to its nearest gross/net marker; markers count inside the range or within 40 chars in the same sentence.
+const gap = (re, inside, before, after) => {
+  if (re.test(inside)) return 0;
+  const tail = before.slice(-40).split(sentenceEnd).pop();
+  const head = after.slice(0, 40).split(sentenceEnd)[0];
+  const b = [...tail.matchAll(new RegExp(re, 'gi'))].pop();
+  const a = head.search(re);
+  return Math.min(b ? tail.length - (b.index + b[0].length) : Infinity, a < 0 ? Infinity : a);
 };
 
 const currencyOf = raw => { const key = String(raw || '').trim().toUpperCase(); return eurRate[key] ? key : symbols[key] || null; };
@@ -64,7 +68,7 @@ export function parseSalaryText(text) {
     if (m[7] && !m[3] && min < 1000) min *= 1000; // "€45-55k"
     const salary = normalizeSalary(min, max, currency, period);
     if (salary) {
-      const [g, n] = [gross, net].map(re => gap(re, before, after));
+      const [g, n] = [gross, net].map(re => gap(re, m[0], before, after));
       return g === n ? salary : { ...salary, basis: g < n ? 'gross' : 'net' };
     }
   }

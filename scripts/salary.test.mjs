@@ -10,6 +10,10 @@ test('reads salary ranges stated in vacancy text', () => {
   assert.deepEqual(parseSalaryText('Зарплата 300 000 - 400 000 AMD на руки в месяц'), { min: 300000, max: 400000, currency: 'AMD', period: 'month', basis: 'net' });
   assert.deepEqual(parseSalaryText('Salary: €4,000 - €5,000 gross per month'), { min: 4000, max: 5000, currency: 'EUR', period: 'month', basis: 'gross' });
   assert.equal(parseSalaryText('salary $120,000.00 - $150,000.00').basis, undefined);
+  assert.equal(parseSalaryText('.NET Developer. Salary: €50,000 - €60,000 per year').basis, undefined);
+  assert.equal(parseSalaryText('Salary €3,000 - €3,500 per month. Net 30 payment terms apply').basis, undefined);
+  assert.equal(parseSalaryText('Net revenue grew. Salary: €50,000 - €60,000 per year').basis, undefined);
+  assert.equal(parseSalaryText('Gehalt: 3.000 € brutto - 3.500 € brutto monatlich').basis, 'gross');
   assert.deepEqual(parseSalaryText('Salary: £40k-£50k plus bonus'), { min: 40000, max: 50000, currency: 'GBP', period: 'year' });
   assert.deepEqual(parseSalaryText('Offering €45-55k per annum'), { min: 45000, max: 55000, currency: 'EUR', period: 'year' });
   assert.deepEqual(parseSalaryText('Salary 3.500 - 4.500 EUR'), { min: 3500, max: 4500, currency: 'EUR', period: 'month' });
