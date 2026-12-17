@@ -22,6 +22,16 @@ const periodWords = [
   ['hour', /per\s+hour|an\s+hour|hourly|\/\s?(?:h|hr|hour)\b|pro\s+stunde|par\s+heure|por\s+hora|в\s+час/i]
 ];
 
+const gross = /\bgross\b|brutto|брутто|до вычета|до налогов/i;
+const net = /\bnet(?:to)?\b|нетто|на руки|после вычета/i;
+
+// Distance from the range to the nearest hit of re in the text before/after it; Infinity when absent.
+const gap = (re, before, after) => {
+  const b = [...before.matchAll(new RegExp(re, 'gi'))].pop();
+  const a = after.search(re);
+  return Math.min(b ? before.length - (b.index + b[0].length) : Infinity, a < 0 ? Infinity : a);
+};
+
 const currencyOf = raw => { const key = String(raw || '').trim().toUpperCase(); return eurRate[key] ? key : symbols[key] || null; };
 
 export function normalizeSalary(min, max, currency, period) {
@@ -53,7 +63,10 @@ export function parseSalaryText(text) {
     let min = amount(m[2], m[3]); const max = amount(m[6], m[7]);
     if (m[7] && !m[3] && min < 1000) min *= 1000; // "€45-55k"
     const salary = normalizeSalary(min, max, currency, period);
-    if (salary) return salary;
+    if (salary) {
+      const [g, n] = [gross, net].map(re => gap(re, before, after));
+      return g === n ? salary : { ...salary, basis: g < n ? 'gross' : 'net' };
+    }
   }
   return null;
 }

@@ -4,8 +4,12 @@ import { parseSalaryText, salaryFromJsonLd, salaryFromGreenhouse, salaryFromAshb
 
 test('reads salary ranges stated in vacancy text', () => {
   assert.deepEqual(parseSalaryText('The base salary range for this role is $85,000 - $100,000 USD.'), { min: 85000, max: 100000, currency: 'USD', period: 'year' });
-  assert.deepEqual(parseSalaryText('Gehalt: 55.000 – 65.000 € brutto pro Jahr'), { min: 55000, max: 65000, currency: 'EUR', period: 'year' });
-  assert.deepEqual(parseSalaryText('Wynagrodzenie: 15 000 - 20 000 zł brutto miesięcznie'), { min: 15000, max: 20000, currency: 'PLN', period: 'month' });
+  assert.deepEqual(parseSalaryText('Gehalt: 55.000 – 65.000 € brutto pro Jahr'), { min: 55000, max: 65000, currency: 'EUR', period: 'year', basis: 'gross' });
+  assert.deepEqual(parseSalaryText('Wynagrodzenie: 15 000 - 20 000 zł brutto miesięcznie'), { min: 15000, max: 20000, currency: 'PLN', period: 'month', basis: 'gross' });
+  assert.deepEqual(parseSalaryText('Gehalt: 3.000 – 3.500 € netto monatlich'), { min: 3000, max: 3500, currency: 'EUR', period: 'month', basis: 'net' });
+  assert.deepEqual(parseSalaryText('Зарплата 300 000 - 400 000 AMD на руки в месяц'), { min: 300000, max: 400000, currency: 'AMD', period: 'month', basis: 'net' });
+  assert.deepEqual(parseSalaryText('Salary: €4,000 - €5,000 gross per month'), { min: 4000, max: 5000, currency: 'EUR', period: 'month', basis: 'gross' });
+  assert.equal(parseSalaryText('salary $120,000.00 - $150,000.00').basis, undefined);
   assert.deepEqual(parseSalaryText('Salary: £40k-£50k plus bonus'), { min: 40000, max: 50000, currency: 'GBP', period: 'year' });
   assert.deepEqual(parseSalaryText('Offering €45-55k per annum'), { min: 45000, max: 55000, currency: 'EUR', period: 'year' });
   assert.deepEqual(parseSalaryText('Salary 3.500 - 4.500 EUR'), { min: 3500, max: 4500, currency: 'EUR', period: 'month' });
