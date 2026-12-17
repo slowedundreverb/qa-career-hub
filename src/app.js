@@ -7,6 +7,7 @@ import { curriculumEn, tracksEn, questionsEn } from './data/english-content.js';
 import { localizeDocument, translateUiText } from './i18n.js';
 import { worldMap } from './data/world-map.js';
 import { isAgency, sectorOf } from './sectors.js';
+import { jobType } from './job-classify.js';
 import { priorityCountries, priorityCountryOf, isPriorityCountry } from './priority-countries.js';
 
 const app = document.querySelector('#app');
@@ -229,14 +230,6 @@ function resetTrainingProgress(){
   save();
   render();
   toast(state.locale === 'en' ? 'Learning progress has been reset' : 'Учебный прогресс сброшен');
-}
-
-function jobType(j) {
-  const v = `${j.title} ${(j.technologies || []).join(' ')}`.toLowerCase();
-  if (v.includes('sdet')) return 'sdet';
-  if (v.includes('java')) return 'java';
-  if (v.includes('automat')) return 'aqa';
-  return 'manual';
 }
 
 // Publication time in ms, 0 when the source gave no date or one in an unknown format.
