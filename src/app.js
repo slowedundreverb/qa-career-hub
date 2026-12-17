@@ -25,7 +25,7 @@ const state = {
   mode: modeFromHash(),
   locale: saved.locale === 'en' ? 'en' : 'ru',
   learnView: saved.learnView || 'roadmap',
-  jobSearch: '', jobSearchDraft: '', type: 'all', company: 'all', format: 'all', level: 'all', fresh: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false, jobsShown: 50,
+  jobSearch: '', jobSearchDraft: '', type: 'all', format: 'all', level: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false, jobsShown: 50,
   companySearch: '', companySearchDraft: '', companyOpenFirst: true, companiesOpen: false,
   favoritesOnly: false,
   track: saved.locale === 'en' ? 'All' : 'Все', theorySearch: '', theorySearchDraft: '', knowledgeCategory: saved.locale === 'en' ? 'All' : 'Все', selectedTopic: null, quizCategory: savedLearningIsCurrent ? saved.quizCategory || (saved.locale === 'en' ? 'All' : 'Все') : (saved.locale === 'en' ? 'All' : 'Все'),
@@ -251,7 +251,6 @@ const haystack = j => searchText.get(j) || searchText.set(j, `${j.title} ${j.com
 
 // One predicate for the list and for facet counts: `skip` leaves one filter out, so a chip counts what it would show.
 function jobMatches(j, skip) {
-  const since = state.fresh === 'all' ? 0 : Date.now() - state.fresh * 864e5;
   const country = state.location.startsWith('country:') ? state.location.slice(8) : '';
   const place = state.location.startsWith('place:') ? state.location.slice(6) : '';
   const europeRemote = j.format === 'Remote' && /europe|global|worldwide|anywhere/i.test(j.location);
@@ -259,10 +258,8 @@ function jobMatches(j, skip) {
     (!state.favoritesOnly || state.favorites.has(j.id)) &&
     (!state.jobSearch || haystack(j).includes(state.jobSearch.toLowerCase())) &&
     (skip === 'type' || state.type === 'all' || jobType(j) === state.type) &&
-    (skip === 'company' || state.company === 'all' || companyKey(j.company) === companyKey(state.company)) &&
     (skip === 'format' || state.format === 'all' || j.format === state.format) &&
     (skip === 'level' || state.level === 'all' || j.level === state.level) &&
-    (skip === 'fresh' || !since || published(j) >= since) &&
     (skip === 'location' || state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote)));
 }
 
@@ -279,15 +276,13 @@ function facetCounts(skip, valuesOf) {
 }
 
 const roleLabels = { manual: 'Manual QA', aqa: 'Automation', java: 'Java AQA', sdet: 'SDET' };
-const freshLabels = { 1: 'Сутки', 3: '3 дня', 7: 'Неделя', 14: '2 недели', 30: 'Месяц' };
 
-// Single-choice chips; pressing the active one clears the filter. Options with nothing to show are disabled.
+// Single-choice chips; pressing the active one clears the filter. Options with nothing to show are hidden.
 const chipGroup = (key, label, options, counts, extra = '') => `<section class="filter-group" aria-label="${label}">
   <h2>${label}</h2>
-  <div class="filter-chips">${options.map(([value, text]) => {
+  <div class="filter-chips">${options.filter(([value]) => state[key] === value || counts.get(value)).map(([value, text]) => {
     const active = state[key] === value;
-    const count = counts.get(value) || 0;
-    return `<button type="button" class="filter-chip${active ? ' active' : ''}" data-filter="${key}" data-value="${esc(value)}" aria-pressed="${active}" ${!active && !count ? 'disabled' : ''}>${esc(text)}<span>${formatCount(count)}</span></button>`;
+    return `<button type="button" class="filter-chip${active ? ' active' : ''}" data-filter="${key}" data-value="${esc(value)}" aria-pressed="${active}">${esc(text)}<span>${formatCount(counts.get(value) || 0)}</span></button>`;
   }).join('')}</div>${extra}
 </section>`;
 
@@ -303,34 +298,31 @@ function renderJobs() {
   // The company directory is rebuilt only while open (the async close event fires too late to rely on).
   if (document.querySelector('#companies-dialog')?.open === false) state.companiesOpen = false;
   const list = filteredJobs();
-  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.company, state.format, state.level, state.fresh, state.location, state.sort]);
+  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.format, state.level, state.location, state.sort]);
   if (filterKey !== lastJobsFilter) { lastJobsFilter = filterKey; state.jobsShown = JOBS_PAGE; }
   const active = jobs.filter(j => j.status === 'active').length;
   const watchlist=watchedCompanies();
   const regions=[...new Set(jobs.map(j=>j.region||'Other'))].sort((a,b)=>a.localeCompare(b));
-  const employers=[...new Set(watchlist.map(company=>company.name))].sort((a,b)=>a.localeCompare(b));
-  const activeFilterCount=[state.location,state.company,state.type,state.level,state.format,state.fresh].filter(value=>value!=='all').length;
+  const activeFilterCount=[state.location,state.type,state.level,state.format].filter(value=>value!=='all').length;
   const focusCountries=['Germany','Spain','Netherlands','Italy','France','Ireland'];
   const placeChips=[['priority','Приоритетные'],...priorityCountries.map(c=>[`place:${c.name}`,regionName(c.code)])];
-  const otherPlaces=[['remote','Только remote'],...focusCountries.map(x=>[`country:${x.toLowerCase()}`,`${x} + remote EU`]),...regions.map(x=>[x.toLowerCase(),x])];
+  const otherPlaces=[...focusCountries.map(x=>[`country:${x.toLowerCase()}`,`${x} + remote EU`]),...regions.map(x=>[x.toLowerCase(),x])];
   const placeCounts=facetCounts('location',j=>{
     const places=String(j.country||'').split(' / ').filter(name=>priorityCountries.some(c=>c.name===name));
     return places.length?['priority',...places.map(name=>`place:${name}`)]:[];
   });
-  const freshCounts=facetCounts('fresh',j=>{ const p=published(j); return p?Object.keys(freshLabels).filter(days=>p>=Date.now()-days*864e5):[]; });
   const locationLabel=[...placeChips,...otherPlaces].find(([value])=>value===state.location)?.[1];
   const applied=[
     state.jobSearch&&['jobSearch',`«${state.jobSearch}»`],
     state.location!=='all'&&['location',locationLabel||state.location],
     state.type!=='all'&&['type',roleLabels[state.type]],
     state.level!=='all'&&['level',state.level],
-    state.format!=='all'&&['format',workFormats[state.format]],
-    state.fresh!=='all'&&['fresh',{1:'За сутки',3:'За 3 дня',7:'За неделю',14:'За 2 недели',30:'За месяц'}[state.fresh]],
-    state.company!=='all'&&['company',state.company]
+    state.format!=='all'&&['format',workFormats[state.format]]
   ].filter(Boolean);
   shell(`<main class="jobs-layout">
     <aside class="sidebar">
       <div class="eyebrow">CAREER CONTROL</div>
+      <h1>Найдите роль,<br><em>подходящую вам.</em></h1>
       <div class="side-nav">
         <button id="show-all-jobs" class="${state.favoritesOnly?'':'active'}"><span>${navIcon('jobs')}</span> Все вакансии <b>${active}</b></button>
         <button id="show-companies"><span>${navIcon('companies')}</span> Компании <b>${watchlist.length}</b></button>
@@ -347,12 +339,6 @@ function renderJobs() {
           ${chipGroup('type','Роль',Object.entries(roleLabels),facetCounts('type',j=>[jobType(j)]))}
           ${chipGroup('level','Уровень',['Junior','Middle','Senior','Lead'].map(x=>[x,x]),facetCounts('level',j=>[j.level]))}
           ${chipGroup('format','Формат',Object.entries(workFormats),facetCounts('format',j=>[j.format]))}
-          ${chipGroup('fresh','Опубликовано',Object.entries(freshLabels),freshCounts)}
-          <section class="filter-group">
-            <h2><label for="job-company">Компания</label></h2>
-            <div class="company-picker"><input id="job-company" list="job-company-options" value="${esc(state.company==='all'?'':state.company)}" placeholder="Начните вводить название" autocomplete="off" />${state.company!=='all'?'<button type="button" data-clear-filter="company" aria-label="Сбросить компанию">×</button>':''}</div>
-            <datalist id="job-company-options">${employers.map(name=>`<option value="${esc(name)}"></option>`).join('')}</datalist>
-          </section>
         </div>
       </div>
       <div class="update-box about-box"><button id="show-about" aria-label="Открыть информацию о проекте">${navIcon('knowledge')}<span>О проекте</span></button></div>
@@ -463,13 +449,8 @@ function bindJobs() {
     if(key==='jobSearch') Object.assign(state,{jobSearch:'',jobSearchDraft:''}); else state[key]='all';
     renderJobs();
   }));
-  // A typed name matches a catalogue company case-insensitively; an unknown name still filters (and shows the empty state).
-  document.querySelector('#job-company')?.addEventListener('change',e=>{
-    const typed=e.target.value.trim();
-    rerenderWith('company',typed?watchedCompanies().find(c=>companyKey(c.name)===companyKey(typed))?.name||typed:'all');
-  });
   document.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{ state.favorites.has(b.dataset.favorite)?state.favorites.delete(b.dataset.favorite):state.favorites.add(b.dataset.favorite); save(); renderJobs(); }));
-  document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',company:'all',format:'all',level:'all',fresh:'all',location:'all'});renderJobs();}));
+  document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',format:'all',level:'all',location:'all'});renderJobs();}));
   const dialog=document.querySelector('#companies-dialog');
   document.querySelector('#show-companies')?.addEventListener('click',()=>{state.companiesOpen=true;reopenCompanies();});
   document.querySelector('#close-dialog')?.addEventListener('click',()=>dialog.close());
@@ -669,7 +650,8 @@ function renderStats() {
         <div><h2>Компании, которые активно набирают QA</h2><p>${selected ? `${esc(regionName(selected))} · ${qaJobs(data.countries[selected].count)}` : 'Весь рынок'}</p></div>
         ${selected ? '<button class="stats-reset" id="stats-reset" type="button">Весь рынок</button>' : ''}
       </header>
-      <div class="stats-groups">${groups.filter(([,,items]) => items.length).map(([sector,title,items]) => `<div class="stats-group stats-${sector}"><h3>${title}</h3><ol>${items.join('')}</ol></div>`).join('')}
+      <div class="stats-groups">${groups.filter(([,,items]) => items.length).map(([sector,title,items]) => `<div class="stats-group stats-${sector}"><h3>${title}</h3><ol>${items.join('')}</ol></div>`).join('')}</div>
+      <div class="stats-groups stats-ranking">
         <div class="stats-group stats-countries"><h3>Топ стран по количеству вакансий</h3><ol>${topCountries.map(([code, country]) => `<li><button type="button" class="stats-row${selected === code ? ' selected' : ''}" data-stats-country="${code}" aria-pressed="${selected === code}"><span class="stats-company">${esc(regionName(code))}</span>${bar(country.count, topCountries[0][1].count)}<b>${formatCount(country.count)}</b></button></li>`).join('')}</ol></div>
       </div>
     </section>
