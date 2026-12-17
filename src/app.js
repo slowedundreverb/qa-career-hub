@@ -27,10 +27,8 @@ const state = {
   learnView: saved.learnView || 'roadmap',
   jobSearch: '', jobSearchDraft: '', type: 'all', format: 'all', level: 'all', location: 'all', jobFiltersOpen: false, jobsShown: 50,
   companySearch: '', companySearchDraft: '', companyOpenFirst: true, companiesOpen: false,
-  favoritesOnly: false,
   track: saved.locale === 'en' ? 'All' : 'Все', theorySearch: '', theorySearchDraft: '', knowledgeCategory: saved.locale === 'en' ? 'All' : 'Все', selectedTopic: null, quizCategory: savedLearningIsCurrent ? saved.quizCategory || (saved.locale === 'en' ? 'All' : 'Все') : (saved.locale === 'en' ? 'All' : 'Все'),
   completed: new Set(savedLearningIsCurrent ? saved.completed || [] : []),
-  favorites: new Set(saved.favorites || []),
   quiz: savedLearningIsCurrent && saved.quiz?.set?.length === 10 ? saved.quiz : null,
   quizStats: savedLearningIsCurrent ? saved.quizStats || { answered: 0, correct: 0 } : { answered: 0, correct: 0 },
   statsCountry: null, statsView: null,
@@ -53,7 +51,6 @@ const navIcon = name => {
   const paths = {
     jobs: '<path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3M4 12h16"/>',
     companies: '<path d="M5 20V5h10v15M15 10h4v10M8 8h4M8 12h4M8 16h4"/>',
-    favorites: '<path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 22l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"/>',
     roadmap: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h4a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H8a4 4 0 0 0-4 4v0"/>',
     knowledge: '<path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v17H7.5A3.5 3.5 0 0 0 4 22V5.5ZM20 5.5A3.5 3.5 0 0 0 16.5 2H13v17h3.5A3.5 3.5 0 0 1 20 22V5.5Z"/>',
     quiz: '<path d="M4 4h16v12H9l-5 4V4Z"/><path d="m9 10 2 2 4-4"/>'
@@ -79,14 +76,13 @@ const watchedCompanies = () => companies;
 const companyKey = name => String(name).replace(/\.US$/,'').replace(/\s*\/\s*Gen Digital$/,'').trim().toLowerCase();
 const careerUrls = new Map(companies.map(c => [companyKey(c.name), c.careerUrl]));
 // Saved ids of vacancies that left the snapshot stay in storage but are not counted.
-const savedCount = () => jobs.filter(j => state.favorites.has(j.id) && j.status !== 'closed').length;
 const companyLogo = (name, small=false) => {
   const logo=companyLogos[companyKey(name)];
   return `<span class="company-logo${small?' small':''}" style="--h:${(name.length*31)%360}"><span>${esc(initials(name))}</span>${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
 };
 const date = value => value ? new Intl.DateTimeFormat(state.locale === 'en' ? 'en-GB' : 'ru', { day:'2-digit', month:'short' }).format(new Date(value)) : '—';
 const save = () => localStorage.setItem('qa-hub-state', JSON.stringify({
-  completed:[...state.completed], favorites:[...state.favorites], quizStats: state.quizStats,
+  completed:[...state.completed], quizStats: state.quizStats,
   quiz: state.quiz, quizCategory: state.quizCategory, learnView: state.learnView,
   locale: state.locale, learningContentVersion
 }));
@@ -255,7 +251,6 @@ function jobMatches(j, skip) {
   const place = state.location.startsWith('place:') ? state.location.slice(6) : '';
   const europeRemote = j.format === 'Remote' && /europe|global|worldwide|anywhere/i.test(j.location);
   return j.status !== 'closed' &&
-    (!state.favoritesOnly || state.favorites.has(j.id)) &&
     (!state.jobSearch || haystack(j).includes(state.jobSearch.toLowerCase())) &&
     (skip === 'type' || state.type === 'all' || jobType(j) === state.type) &&
     (skip === 'format' || state.format === 'all' || j.format === state.format) &&
@@ -298,9 +293,8 @@ function renderJobs() {
   // The company directory is rebuilt only while open (the async close event fires too late to rely on).
   if (document.querySelector('#companies-dialog')?.open === false) state.companiesOpen = false;
   const list = filteredJobs();
-  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.format, state.level, state.location]);
+  const filterKey = JSON.stringify([state.jobSearch, state.type, state.format, state.level, state.location]);
   if (filterKey !== lastJobsFilter) { lastJobsFilter = filterKey; state.jobsShown = JOBS_PAGE; }
-  const active = jobs.filter(j => j.status === 'active').length;
   const watchlist=watchedCompanies();
   const regions=[...new Set(jobs.map(j=>j.region||'Other'))].sort((a,b)=>a.localeCompare(b));
   const activeFilterCount=[state.location,state.type,state.level,state.format].filter(value=>value!=='all').length;
@@ -324,9 +318,7 @@ function renderJobs() {
       <div class="eyebrow">CAREER CONTROL</div>
       <h1>Найдите роль,<br><em>подходящую вам.</em></h1>
       <div class="side-nav">
-        <button id="show-all-jobs" class="${state.favoritesOnly?'':'active'}"><span>${navIcon('jobs')}</span> Все вакансии <b>${active}</b></button>
         <button id="show-companies"><span>${navIcon('companies')}</span> Компании <b>${watchlist.length}</b></button>
-        <button id="show-favorites" class="${state.favoritesOnly?'active':''}"><span>${navIcon('favorites')}</span> Сохранённые <b>${savedCount()}</b></button>
       </div>
       <div class="filterbar ${state.jobFiltersOpen?'filters-open':''}">
         <form class="search job-search-form" id="job-search-form">
@@ -368,7 +360,6 @@ const salaryBadge = salary => {
   const money = new Intl.NumberFormat(state.locale === 'en' ? 'en-GB' : 'ru', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: max < 10000 ? 1 : 0 });
   return `<span class="job-tile-salary" title="Зарплата из вакансии">${min === max ? money.format(min) : money.formatRange(min, max)}<small>${salaryPeriods[period]}</small></span>`;
 };
-const heartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
 // "вчера", "16 дней назад"; older posts get a plain date so a year-old vacancy does not read as fresh.
 const postedAgo = value => {
   const days = Math.round((new Date(value).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 864e5);
@@ -377,21 +368,18 @@ const postedAgo = value => {
     : new Intl.DateTimeFormat(state.locale === 'en' ? 'en-GB' : 'ru', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value));
 };
 
-// The whole tile opens the official vacancy (stretched title link); the company link and save button sit above it.
+// The whole tile opens the official vacancy (stretched title link); the company link sits above it.
 function jobCard(j) {
-  const fav = state.favorites.has(j.id);
   const careerUrl = careerUrls.get(companyKey(j.company));
   return `<article class="job-tile">
-    <header class="job-tile-head">${companyLogo(j.company)}<div class="job-tile-employer">${careerUrl?`<a href="${esc(careerUrl)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>`:`<b>${esc(j.company)}</b>`}<span>${esc(jobCountry(j))}</span></div><button class="job-tile-save ${fav?'saved':''}" data-favorite="${esc(j.id)}" aria-label="${fav?'Убрать из сохранённых':'Сохранить вакансию'}" aria-pressed="${fav}">${heartIcon}</button></header>
+    <header class="job-tile-head">${companyLogo(j.company)}<div class="job-tile-employer">${careerUrl?`<a href="${esc(careerUrl)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>`:`<b>${esc(j.company)}</b>`}<span>${esc(jobCountry(j))}</span></div></header>
     <h3><a href="${esc(j.url)}" target="_blank" rel="noreferrer">${esc(j.title)}</a></h3>
     <p class="job-tile-where"><span title="${esc(j.location)}">${esc(j.location)}</span>${published(j)?`<span>${postedAgo(j.publishedAt)}</span>`:''}</p>
     <footer class="job-tile-foot">${j.format?`<span>${workFormats[j.format]||esc(j.format)}</span>`:''}${j.level?`<span>${esc(j.level)}</span>`:''}${salaryBadge(j.salary)}</footer>
   </article>`;
 }
 
-const emptyJobs = () => state.favoritesOnly && !savedCount()
-  ? `<div class="empty-state"><h3>Сохранённых вакансий нет</h3><p>Нажмите на сердечко на карточке, чтобы сохранить вакансию.</p></div>`
-  : `<div class="empty-state"><h3>${jobs.length ? 'Ничего не найдено' : 'Данные вакансий ещё не обновлены'}</h3><p>${jobs.length ? 'Измените фильтры или поисковый запрос.' : 'В терминале проекта выполните npm run update:jobs. Каждый источник проверяется независимо.'}</p>${jobs.length?'<button data-reset-filters>Сбросить фильтры</button>':''}</div>`;
+const emptyJobs = () => `<div class="empty-state"><h3>${jobs.length ? 'Ничего не найдено' : 'Данные вакансий ещё не обновлены'}</h3><p>${jobs.length ? 'Измените фильтры или поисковый запрос.' : 'В терминале проекта выполните npm run update:jobs. Каждый источник проверяется независимо.'}</p>${jobs.length?'<button data-reset-filters>Сбросить фильтры</button>':''}</div>`;
 
 function aboutDialog() {
   return `<dialog id="about-dialog" class="about-dialog">
@@ -455,7 +443,6 @@ function bindJobs() {
     if(key==='jobSearch') Object.assign(state,{jobSearch:'',jobSearchDraft:''}); else state[key]='all';
     renderJobs();
   }));
-  document.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{ state.favorites.has(b.dataset.favorite)?state.favorites.delete(b.dataset.favorite):state.favorites.add(b.dataset.favorite); save(); renderJobs(); }));
   document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',format:'all',level:'all',location:'all'});renderJobs();}));
   const dialog=document.querySelector('#companies-dialog');
   document.querySelector('#show-companies')?.addEventListener('click',()=>{state.companiesOpen=true;reopenCompanies();});
@@ -490,8 +477,6 @@ function bindJobs() {
     e.preventDefault();
     companyScroll.scrollTo({top:destinations[e.key],behavior:'smooth'});
   });
-  document.querySelector('#show-all-jobs')?.addEventListener('click',()=>{state.favoritesOnly=false;renderJobs();});
-  document.querySelector('#show-favorites')?.addEventListener('click',()=>{state.favoritesOnly=true;state.jobSearch='';state.jobSearchDraft='';renderJobs();});
 }
 
 async function refreshJobs(){
