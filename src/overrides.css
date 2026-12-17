@@ -3544,3 +3544,29 @@ button.stats-row.selected {
     top: 114px;
   }
 }
+
+/* "Show more" under the paged vacancy list. */
+.show-more-jobs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.show-more-jobs span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.show-more-jobs:hover,
+.show-more-jobs:focus-visible {
+  border-color: var(--green);
+}

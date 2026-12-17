@@ -68,6 +68,7 @@ const en = {
   'Измените фильтры или поисковый запрос.': 'Change the filters or search query.',
   'В терминале проекта выполните npm run update:jobs. Каждый источник проверяется независимо.': 'Run npm run update:jobs in the project terminal. Every source is checked independently.',
   'Сбросить фильтры': 'Reset filters',
+  'Показать ещё': 'Show more',
   'Статистика': 'Statistics',
   'Компании, которые активно набирают QA': 'Companies actively hiring QA',
   'Весь рынок': 'Whole market',
@@ -184,6 +185,7 @@ export function translateUiText(value, locale) {
   if (!result) {
     const patterns = [
       [/^(\d+) тем$/, '$1 topics'],
+      [/^(\d+) из (\d+)$/, '$1 of $2'],
       [/^(\d+) \/ (\d+) тем$/, '$1 / $2 topics'],
       [/^(\d+) ответов$/, '$1 answers'],
       [/^(\d+) вопросов$/, '$1 questions'],

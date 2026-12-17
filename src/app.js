@@ -24,8 +24,8 @@ const state = {
   mode: modeFromHash(),
   locale: saved.locale === 'en' ? 'en' : 'ru',
   learnView: saved.learnView || 'roadmap',
-  jobSearch: '', jobSearchDraft: '', type: 'all', company: 'all', format: 'all', level: 'all', fresh: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false,
-  companySearch: '', companySearchDraft: '', companyOpenFirst: true,
+  jobSearch: '', jobSearchDraft: '', type: 'all', company: 'all', format: 'all', level: 'all', fresh: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false, jobsShown: 50,
+  companySearch: '', companySearchDraft: '', companyOpenFirst: true, companiesOpen: false,
   favoritesOnly: false,
   track: saved.locale === 'en' ? 'All' : 'Все', theorySearch: '', theorySearchDraft: '', knowledgeCategory: saved.locale === 'en' ? 'All' : 'Все', selectedTopic: null, quizCategory: savedLearningIsCurrent ? saved.quizCategory || (saved.locale === 'en' ? 'All' : 'Все') : (saved.locale === 'en' ? 'All' : 'Все'),
   completed: new Set(savedLearningIsCurrent ? saved.completed || [] : []),
@@ -263,8 +263,16 @@ function filteredJobs() {
   }).sort((a,b) => state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : published(b)-published(a));
 }
 
+// All 3.6k cards plus the company directory came to ~135k DOM nodes and froze the tab for a second, so the list is paged.
+const JOBS_PAGE = 50;
+let lastJobsFilter = '';
+
 function renderJobs() {
+  // The company directory is rebuilt only while open (the async close event fires too late to rely on).
+  if (document.querySelector('#companies-dialog')?.open === false) state.companiesOpen = false;
   const list = filteredJobs();
+  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.company, state.format, state.level, state.fresh, state.location, state.sort]);
+  if (filterKey !== lastJobsFilter) { lastJobsFilter = filterKey; state.jobsShown = JOBS_PAGE; }
   const active = jobs.filter(j => j.status === 'active').length;
   const watchlist=watchedCompanies();
   const regions=[...new Set(jobs.map(j=>j.region||'Other'))].sort((a,b)=>a.localeCompare(b));
@@ -313,7 +321,8 @@ function renderJobs() {
       <div class="update-box about-box"><button id="show-about" aria-label="Открыть информацию о проекте">${navIcon('knowledge')}<span>О проекте</span></button>${resetButton}</div>
     </aside>
     <section class="jobs-main">
-      <div class="jobs-list">${list.length ? list.map(jobCard).join('') : emptyJobs()}</div>
+      <div class="jobs-list">${list.length ? list.slice(0, state.jobsShown).map(jobCard).join('') : emptyJobs()}</div>
+      ${list.length > state.jobsShown ? `<button type="button" class="show-more-jobs" id="show-more-jobs">Показать ещё <span>${state.jobsShown} из ${list.length}</span></button>` : ''}
     </section>
   </main>${companiesDrawer()}${aboutDialog()}`);
   bindJobs();
@@ -352,6 +361,7 @@ function aboutDialog() {
 }
 
 function companiesDrawer() {
+  if(!state.companiesOpen) return '';
   const watchlist=watchedCompanies();
   const companyCounts=jobs.filter(job=>job.status!=='closed').reduce((counts,job)=>{
     const key=companyKey(job.company);
@@ -396,7 +406,15 @@ function bindJobs() {
   [['job-type','type'],['job-company','company'],['job-location','location'],['job-level','level'],['job-format','format'],['job-fresh','fresh'],['job-sort','sort']].forEach(([id,key])=>document.querySelector(`#${id}`)?.addEventListener('change',e=>rerenderWith(key,e.target.value)));
   document.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{ state.favorites.has(b.dataset.favorite)?state.favorites.delete(b.dataset.favorite):state.favorites.add(b.dataset.favorite); save(); renderJobs(); }));
   document.querySelectorAll('[data-reset-filters]').forEach(b=>b.addEventListener('click',()=>{Object.assign(state,{jobSearch:'',jobSearchDraft:'',type:'all',company:'all',format:'all',level:'all',fresh:'all',location:'all'});renderJobs();}));
-  const dialog=document.querySelector('#companies-dialog'); document.querySelector('#show-companies')?.addEventListener('click',()=>dialog.showModal()); document.querySelector('#close-dialog')?.addEventListener('click',()=>dialog.close());
+  const dialog=document.querySelector('#companies-dialog');
+  document.querySelector('#show-companies')?.addEventListener('click',()=>{state.companiesOpen=true;reopenCompanies();});
+  document.querySelector('#close-dialog')?.addEventListener('click',()=>dialog.close());
+  document.querySelector('#show-more-jobs')?.addEventListener('click',()=>{
+    const shown=state.jobsShown;
+    state.jobsShown+=JOBS_PAGE;
+    renderJobs();
+    document.querySelectorAll('.job-card')[shown]?.querySelector('a')?.focus({preventScroll:true});
+  });
   const reopenCompanies=()=>{renderJobs();document.querySelector('#companies-dialog')?.showModal();};
   document.querySelector('#company-search')?.addEventListener('input',e=>{state.companySearchDraft=e.target.value;});
   document.querySelector('#company-search-form')?.addEventListener('submit',e=>{e.preventDefault();state.companySearch=state.companySearchDraft.trim();reopenCompanies();});
@@ -766,7 +784,7 @@ function bindLearn() {
 }
 
 function toast(message){const t=document.querySelector('#toast');if(!t)return;t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
-function render(){ state.mode==='versions'?renderVersions():state.mode==='jobs'?renderJobs():state.mode==='stats'?renderStats():renderLearn(); window.scrollTo(0,0); }
+function render(){ lastJobsFilter=''; state.companiesOpen=false; state.mode==='versions'?renderVersions():state.mode==='jobs'?renderJobs():state.mode==='stats'?renderStats():renderLearn(); window.scrollTo(0,0); }
 window.addEventListener('hashchange',()=>{state.mode=modeFromHash();render();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.selectedTopic){state.selectedTopic=null;renderLearn();}});
 loadVersionHistory();
