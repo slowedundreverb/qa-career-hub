@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { publishedDate } from './lib/published-date.mjs';
+import { parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { priorityCountries, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -359,16 +360,16 @@ function jsonLdJobs(html,source,pageUrl) {
         }
         const location=locations.filter(Boolean).join(' / ')||item.jobLocationType||source.location||'Not specified';
         const url=normalizeUrl(item.url||item.sameAs||pageUrl,pageUrl);
-        if(titleSignal.test(title)&&url) rows.push(toJob(source,{id:`jsonld-${url}`,title,description,location,url,publishedAt:item.datePosted||null,sourceLabel:'Official career page · structured listing'}));
+        if(titleSignal.test(title)&&url) rows.push(toJob(source,{id:`jsonld-${url}`,title,description,location,url,publishedAt:item.datePosted||null,sourceLabel:'Official career page · structured listing',salary:salaryFromJsonLd(item.baseSalary)||undefined}));
       }
     } catch {}
   }
   return rows;
 }
 
-function toJob(source,{id,title,description='',location='Not specified',url,publishedAt=null,sourceLabel='Official career page · discovered'}) {
+function toJob(source,{id,title,description='',location='Not specified',url,publishedAt=null,sourceLabel='Official career page · discovered',salary}) {
   const cleanDescription=strip(description)||`${title} — official vacancy published by ${source.company}.`;
-  return {id:String(id||url).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,180),title:strip(title),company:source.company,industry:source.industry,region:regionOf(location),location:strip(location)||'Not specified',format:format(`${location} ${cleanDescription.slice(0,800)}`),level:level(title),description:cleanDescription.slice(0,260),requirements:cleanDescription.slice(0,520),technologies:tech(`${title} ${cleanDescription}`),publishedAt,lastChecked:new Date().toISOString(),source:sourceLabel,url,status:'active',matchScore:score(title,cleanDescription,location)};
+  return {id:String(id||url).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,180),title:strip(title),company:source.company,industry:source.industry,region:regionOf(location),location:strip(location)||'Not specified',format:format(`${location} ${cleanDescription.slice(0,800)}`),level:level(title),description:cleanDescription.slice(0,260),requirements:cleanDescription.slice(0,520),technologies:tech(`${title} ${cleanDescription}`),publishedAt,lastChecked:new Date().toISOString(),source:sourceLabel,url,status:'active',salary:salary===undefined?parseSalaryText(cleanDescription):salary,matchScore:score(title,cleanDescription,location)};
 }
 
 function discoveredJobs(html,pageUrl,source) {
@@ -381,7 +382,7 @@ function discoveredJobs(html,pageUrl,source) {
     if(!titleSignal.test(title)) title=headingBefore(html,anchor.index);
     if(!titleSignal.test(title)) continue;
     const nearby=strip(html.slice(Math.max(0,anchor.index-1500),Math.min(html.length,anchor.index+2500)));
-    rows.push(toJob(source,{id:`career-${anchor.url}`,title,description:nearby,location:source.location||'Not specified',url:anchor.url}));
+    rows.push(toJob(source,{id:`career-${anchor.url}`,title,description:nearby,location:source.location||'Not specified',url:anchor.url,salary:null}));
   }
   return [...new Map(rows.map(row=>[row.url,row])).values()];
 }
@@ -415,9 +416,10 @@ async function verifyDiscoveredJobs(rows,source) {
       if(!verifiedTitle) return null;
       const structuredJobs=jsonLdJobs(page.text,source,page.url);
       const structured=structuredJobs.find(job=>job.url===page.url)||structuredJobs[0];
-      if(structured) return {...structured,id:row.id,source:'Official career page · verified structured job'};
+      const pageSalary=()=>parseSalaryText(strip(page.text));
+      if(structured) return {...structured,id:row.id,source:'Official career page · verified structured job',salary:structured.salary||pageSalary()};
       const description=strip(page.text).slice(0,4000);
-      return toJob(source,{...row,id:row.id,title:verifiedTitle,description,url:page.url,sourceLabel:'Official career page · verified job'});
+      return toJob(source,{...row,id:row.id,title:verifiedTitle,description,url:page.url,sourceLabel:'Official career page · verified job',salary:pageSalary()});
     } catch {
       return row;
     }
@@ -472,7 +474,7 @@ async function fetchSource(source) {
     for(const [index,j] of source.jobs.entries()) {
       const check=await probeUrl(j.url,{timeout:18000});
       if(check.status==='broken') continue;
-      rows.push({id:`direct-${source.company}-${index}`.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title:j.title,company:source.company,industry:source.industry,region:regionOf(j.location),location:j.location,format:j.format,level:j.level,description:j.description,requirements:j.description,technologies:j.technologies||tech(j.description),publishedAt:null,lastChecked:new Date().toISOString(),source:'Official career page',url:j.url,status:'active',matchScore:score(j.title,j.description,j.location)});
+      rows.push({id:`direct-${source.company}-${index}`.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title:j.title,company:source.company,industry:source.industry,region:regionOf(j.location),location:j.location,format:j.format,level:j.level,description:j.description,requirements:j.description,technologies:j.technologies||tech(j.description),publishedAt:null,lastChecked:new Date().toISOString(),source:'Official career page',url:j.url,status:'active',salary:parseSalaryText(j.description),matchScore:score(j.title,j.description,j.location)});
     }
     return rows;
   }
@@ -482,15 +484,15 @@ async function fetchSource(source) {
     return rows.map(j=>{
       const description=strip(`${j.descriptionPlain||j.description||''} ${(j.lists||[]).map(x=>`${x.text} ${strip(x.content)}`).join(' ')}`);
       const location=(j.categories?.allLocations||[j.categories?.location]).filter(Boolean).join(' / ')||'Not specified';
-      return {id:`lever-${j.id}`,title:j.text,company:source.company,industry:source.industry,region:regionOf(location),location,format:format(`${j.workplaceType} ${location}`),level:level(j.text),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),publishedAt:j.createdAt?new Date(j.createdAt).toISOString():null,lastChecked:new Date().toISOString(),source:'Lever · official ATS',url:j.hostedUrl,status:'active',matchScore:score(j.text,description,location)};
+      return {id:`lever-${j.id}`,title:j.text,company:source.company,industry:source.industry,region:regionOf(location),location,format:format(`${j.workplaceType} ${location}`),level:level(j.text),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),publishedAt:j.createdAt?new Date(j.createdAt).toISOString():null,lastChecked:new Date().toISOString(),source:'Lever · official ATS',url:j.hostedUrl,status:'active',salary:salaryFromLever(j.salaryRange)||parseSalaryText(description),matchScore:score(j.text,description,location)};
     });
   }
   if(source.type==='ashby') {
-    const data=await fetchJSON(`https://api.ashbyhq.com/posting-api/job-board/${source.token}`);
+    const data=await fetchJSON(`https://api.ashbyhq.com/posting-api/job-board/${source.token}?includeCompensation=true`);
     return (data.jobs||[]).filter(j=>j.isListed!==false).map(j=>{
       const description=strip(j.descriptionPlain||j.descriptionHtml);
       const location=[j.location,...(j.secondaryLocations||[]).map(x=>typeof x==='string'?x:x.location||x.name)].filter(Boolean).join(' / ')||'Not specified';
-      return {id:`ashby-${j.id||j.jobUrl}`,title:j.title,company:source.company,industry:source.industry,region:regionOf(location),location,format:j.workplaceType==='Remote'?'Remote':format(`${j.workplaceType} ${location} ${description.slice(0,800)}`),level:level(j.title),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),publishedAt:j.publishedAt||null,lastChecked:new Date().toISOString(),source:'Ashby · official ATS',url:j.jobUrl||j.applyUrl,status:'active',matchScore:score(j.title,description,location)};
+      return {id:`ashby-${j.id||j.jobUrl}`,title:j.title,company:source.company,industry:source.industry,region:regionOf(location),location,format:j.workplaceType==='Remote'?'Remote':format(`${j.workplaceType} ${location} ${description.slice(0,800)}`),level:level(j.title),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),publishedAt:j.publishedAt||null,lastChecked:new Date().toISOString(),source:'Ashby · official ATS',url:j.jobUrl||j.applyUrl,status:'active',salary:salaryFromAshby(j.compensation)||parseSalaryText(description),matchScore:score(j.title,description,location)};
     });
   }
   if(source.type==='workable') {
@@ -606,17 +608,18 @@ async function fetchSource(source) {
         location:source.evidence.location||source.location||'Not specified',
         url:source.evidence.url,
         publishedAt:source.evidence.publishedAt||null,
+        salary:source.evidence.salary||null,
         sourceLabel:'LinkedIn discovery · official company source'
       }));
     }
     return verified;
   }
-  const data=await fetchJSON(`https://boards-api.greenhouse.io/v1/boards/${source.token}/jobs?content=true`);
+  const data=await fetchJSON(`https://boards-api.greenhouse.io/v1/boards/${source.token}/jobs?content=true&pay_transparency=true`);
   return (data.jobs||[]).map(j=>{
     const description=strip(j.content);const location=j.location?.name||'Not specified';
     const specialization=j.metadata?.find(item=>item.name==='Specialization')?.value||null;
     const workModel=j.metadata?.find(item=>item.name==='work_model')?.value||'';
-    return {id:`gh-${j.id}`,title:j.title,company:source.company,industry:source.industry,region:regionOf(location),location,format:format(`${workModel} ${location}`),level:level(j.title),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),specialization,publishedAt:j.updated_at||null,lastChecked:new Date().toISOString(),source:'Greenhouse · official ATS',url:j.absolute_url,status:'active',matchScore:score(j.title,description,location)};
+    return {id:`gh-${j.id}`,title:j.title,company:source.company,industry:source.industry,region:regionOf(location),location,format:format(`${workModel} ${location}`),level:level(j.title),description:description.slice(0,260),requirements:description.slice(0,520),technologies:tech(description),specialization,publishedAt:j.updated_at||null,lastChecked:new Date().toISOString(),source:'Greenhouse · official ATS',url:j.absolute_url,status:'active',salary:salaryFromGreenhouse(j.pay_input_ranges)||parseSalaryText(description),matchScore:score(j.title,description,location)};
   });
 }
 
@@ -659,7 +662,8 @@ export async function collectJobs({checkCompanies=false}={}) {
         location:evidence.location||result.source.location||'Not specified',
         url:evidence.url,
         publishedAt:evidence.publishedAt||null,
-        sourceLabel:'LinkedIn discovery · official company source'
+        sourceLabel:'LinkedIn discovery · official company source',
+        salary:evidence.salary||null
       }):null;
       const recovered=[...(evidenceJob?[evidenceJob]:[]),...cached.map(job=>({...job,source:`${job.source.replace(/ · cached after temporary source error$/,'')} · cached after temporary source error`}))];
       all.push(...new Map(recovered.map(job=>[`${job.company}|${job.url}`.toLowerCase(),job])).values());

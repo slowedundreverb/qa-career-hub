@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { isLikelyDirectJobUrl } from './lib/career-urls.mjs';
+import { parseSalaryText } from './lib/salary.mjs';
 import { priorityCountries, excludedCountries } from '../src/priority-countries.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -70,7 +71,9 @@ function parseCards(html) {
     const company=text(companyAnchor?.[2]);
     const location=text(fragment.match(/job-search-card__location[^>]*>([\s\S]*?)<\/span>/i)?.[1]);
     const publishedAt=fragment.match(/<time\b[^>]*datetime=["']([^"']+)/i)?.[1]||null;
-    if(jobUrl&&companyProfile&&company&&rolePattern.test(title)) rows.push({jobUrl,title,company,companyProfile,location,publishedAt});
+    // LinkedIn shows the employer's stated pay on some cards.
+    const salary=parseSalaryText(`salary ${text(fragment.match(/job-search-card__salary-info[^>]*>([\s\S]*?)<\/span>/i)?.[1])}`);
+    if(jobUrl&&companyProfile&&company&&rolePattern.test(title)) rows.push({jobUrl,title,company,companyProfile,location,publishedAt,salary});
   }
   return rows;
 }
@@ -330,7 +333,7 @@ for(const job of candidates) {
     const [country,city]=geography(job.location,job.remote);
     const verifiedJobUrl=verified?.url||careerUrl;
     const verifiedRole=verified?.title||job.title;
-    const evidence={title:verifiedRole,location:job.location||city,publishedAt:job.publishedAt||'',url:verifiedJobUrl,linkedinJob:job.jobUrl};
+    const evidence={title:verifiedRole,location:job.location||city,publishedAt:job.publishedAt||'',url:verifiedJobUrl,linkedinJob:job.jobUrl,...(job.salary?{salary:job.salary}:{})};
     additions.push({name:job.company,country,city,industry:industryFrom(profile.html),careerUrl,verifiedJobUrl,linkedinJob:job.jobUrl,verifiedRole,evidence});
     recordCandidate(job,'added',verified?'Matched on the official company or ATS vacancy listing':'Accepted from a current LinkedIn QA/AQA vacancy; the reusable official career page was found',{website,careerUrl,verifiedJobUrl,verifiedRole});
     knownNames.add(companyKey(job.company)); knownHosts.add(host);

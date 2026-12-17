@@ -25,7 +25,7 @@ const state = {
   mode: modeFromHash(),
   locale: saved.locale === 'en' ? 'en' : 'ru',
   learnView: saved.learnView || 'roadmap',
-  jobSearch: '', jobSearchDraft: '', type: 'all', format: 'all', level: 'all', location: 'all', sort: 'fit', jobFiltersOpen: false, jobsShown: 50,
+  jobSearch: '', jobSearchDraft: '', type: 'all', format: 'all', level: 'all', location: 'all', jobFiltersOpen: false, jobsShown: 50,
   companySearch: '', companySearchDraft: '', companyOpenFirst: true, companiesOpen: false,
   favoritesOnly: false,
   track: saved.locale === 'en' ? 'All' : 'Все', theorySearch: '', theorySearchDraft: '', knowledgeCategory: saved.locale === 'en' ? 'All' : 'Все', selectedTopic: null, quizCategory: savedLearningIsCurrent ? saved.quizCategory || (saved.locale === 'en' ? 'All' : 'Все') : (saved.locale === 'en' ? 'All' : 'Все'),
@@ -263,10 +263,10 @@ function jobMatches(j, skip) {
     (skip === 'location' || state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote)));
 }
 
-// Priority countries lead the feed whichever sort is chosen.
+// Priority countries first, then the newest.
 function filteredJobs() {
   return jobs.filter(j => jobMatches(j))
-    .sort((a,b) => isPriorityCountry(b.country) - isPriorityCountry(a.country) || (state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : published(b)-published(a)));
+    .sort((a,b) => isPriorityCountry(b.country) - isPriorityCountry(a.country) || published(b)-published(a));
 }
 
 function facetCounts(skip, valuesOf) {
@@ -294,11 +294,11 @@ function renderJobs() {
   // A chip click re-renders the whole sidebar, so its scroll and the pressed control are carried over.
   const sidebarTop = document.querySelector('.sidebar')?.scrollTop || 0;
   const pressed = document.activeElement?.dataset || {};
-  const refocus = pressed.filter ? `[data-filter="${pressed.filter}"][data-value="${CSS.escape(pressed.value)}"]` : pressed.sort ? `[data-sort="${pressed.sort}"]` : '';
+  const refocus = pressed.filter ? `[data-filter="${pressed.filter}"][data-value="${CSS.escape(pressed.value)}"]` : '';
   // The company directory is rebuilt only while open (the async close event fires too late to rely on).
   if (document.querySelector('#companies-dialog')?.open === false) state.companiesOpen = false;
   const list = filteredJobs();
-  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.format, state.level, state.location, state.sort]);
+  const filterKey = JSON.stringify([state.favoritesOnly, state.jobSearch, state.type, state.format, state.level, state.location]);
   if (filterKey !== lastJobsFilter) { lastJobsFilter = filterKey; state.jobsShown = JOBS_PAGE; }
   const active = jobs.filter(j => j.status === 'active').length;
   const watchlist=watchedCompanies();
@@ -347,7 +347,6 @@ function renderJobs() {
       <div class="jobs-toolbar">
         <p class="jobs-total">${qaJobs(list.length)}</p>
         ${applied.length?`<div class="applied-filters">${applied.map(([key,text])=>`<button type="button" class="applied-filter" data-clear-filter="${key}" aria-label="Убрать фильтр ${esc(text)}">${esc(text)}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="reset-filters" data-reset-filters>Сбросить всё</button></div>`:''}
-        <div class="sort-switch" role="group" aria-label="Сортировка">${[['fit','По совпадению'],['updated','Сначала свежие']].map(([value,text])=>`<button type="button" data-sort="${value}" aria-pressed="${state.sort===value}">${text}</button>`).join('')}</div>
       </div>
       <div class="jobs-list">${list.length ? list.slice(0, state.jobsShown).map(jobCard).join('') : emptyJobs()}</div>
       ${list.length > state.jobsShown ? `<button type="button" class="show-more-jobs" id="show-more-jobs">Показать ещё <span>${state.jobsShown} из ${list.length}</span></button>` : ''}
@@ -361,6 +360,14 @@ function renderJobs() {
 const select = (id, opts, current, cls='') => `<label class="select-wrap ${cls}"><select id="${id}">${opts.map(([v,l,disabled])=>`<option value="${esc(v)}" ${v===current?'selected':''} ${disabled?'disabled':''}>${esc(l)}</option>`).join('')}</select></label>`;
 
 const workFormats = { Remote: 'Удалённо', Hybrid: 'Гибрид', 'On-site': 'Офис' };
+const salaryPeriods = { year: 'в год', month: 'в месяц', hour: 'в час' };
+// The pay the employer states in the vacancy, in its own currency: "45–55 тыс. €".
+const salaryBadge = salary => {
+  if (!salary) return '<span class="job-tile-salary none">Зарплата не указана</span>';
+  const { min, max, currency, period } = salary;
+  const money = new Intl.NumberFormat(state.locale === 'en' ? 'en-GB' : 'ru', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: max < 10000 ? 1 : 0 });
+  return `<span class="job-tile-salary" title="Зарплата из вакансии">${min === max ? money.format(min) : money.formatRange(min, max)}<small>${salaryPeriods[period]}</small></span>`;
+};
 const heartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
 // "вчера", "16 дней назад"; older posts get a plain date so a year-old vacancy does not read as fresh.
 const postedAgo = value => {
@@ -378,7 +385,7 @@ function jobCard(j) {
     <header class="job-tile-head">${companyLogo(j.company)}<div class="job-tile-employer">${careerUrl?`<a href="${esc(careerUrl)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>`:`<b>${esc(j.company)}</b>`}<span>${esc(jobCountry(j))}</span></div><button class="job-tile-save ${fav?'saved':''}" data-favorite="${esc(j.id)}" aria-label="${fav?'Убрать из сохранённых':'Сохранить вакансию'}" aria-pressed="${fav}">${heartIcon}</button></header>
     <h3><a href="${esc(j.url)}" target="_blank" rel="noreferrer">${esc(j.title)}</a></h3>
     <p class="job-tile-where"><span title="${esc(j.location)}">${esc(j.location)}</span>${published(j)?`<span>${postedAgo(j.publishedAt)}</span>`:''}</p>
-    <footer class="job-tile-foot">${j.format?`<span>${workFormats[j.format]||esc(j.format)}</span>`:''}${j.level?`<span>${esc(j.level)}</span>`:''}<span class="job-tile-match" title="Совпадение с профилем">${j.matchScore||70}%</span></footer>
+    <footer class="job-tile-foot">${j.format?`<span>${workFormats[j.format]||esc(j.format)}</span>`:''}${j.level?`<span>${esc(j.level)}</span>`:''}${salaryBadge(j.salary)}</footer>
   </article>`;
 }
 
@@ -443,7 +450,6 @@ function bindJobs() {
   document.querySelector('#mobile-filter-toggle')?.addEventListener('click',()=>{state.jobFiltersOpen=!state.jobFiltersOpen;renderJobs();});
   document.querySelector('#job-location')?.addEventListener('change',e=>rerenderWith('location',e.target.value||'all'));
   document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>rerenderWith(b.dataset.filter,state[b.dataset.filter]===b.dataset.value?'all':b.dataset.value)));
-  document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>rerenderWith('sort',b.dataset.sort)));
   document.querySelectorAll('[data-clear-filter]').forEach(b=>b.addEventListener('click',()=>{
     const key=b.dataset.clearFilter;
     if(key==='jobSearch') Object.assign(state,{jobSearch:'',jobSearchDraft:''}); else state[key]='all';
