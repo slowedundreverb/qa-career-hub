@@ -1,3 +1,5 @@
+import { isPriorityCountry } from '../priority-countries.js';
+
 export const companies = [
   ['FxPro','Cyprus','Limassol','Fintech','https://www.fxpro.com/careers'],
   ['Exness','Cyprus','Limassol','Fintech','https://exness-careers.com/jobs/'],
@@ -3469,6 +3471,6 @@ export const companies = [
   ["保点贸易(上海)有限公司","Global","Remote","Wholesale","https://checkpointsystems.com/","linkedin",{"title":"Software Test Engineer","location":"Shanghai, Shanghai, China","publishedAt":"2026-12-17","url":"https://checkpointsystems.com/","linkedinJob":"https://cn.linkedin.com/jobs/view/software-test-engineer-at-%E4%BF%9D%E7%82%B9%E8%B4%B8%E6%98%93-%E4%B8%8A%E6%B5%B7-%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8-4501642116?position=46&pageNum=0&refId=CksnrG8r7pUUG3xpxmSvTQ%3D%3D&trackingId=X2vmANqOZ2hjzN%2F4siDiyA%3D%3D"}],
 ].map(([name,country,city,industry,careerUrl,discovery,linkedinEvidence], index) => ({
   id: `c${index + 1}`, name, country, city, industry, careerUrl, discovery, linkedinEvidence,
-  priority: country.includes('Cyprus') ? 'high' : country === 'Europe' ? 'medium' : 'normal',
+  priority: isPriorityCountry(country) ? 'high' : country === 'Europe' ? 'medium' : 'normal',
   status: 'monitoring', lastChecked: '2026-08-08'
 }));

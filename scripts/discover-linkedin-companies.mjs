@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { isLikelyDirectJobUrl } from './lib/career-urls.mjs';
+import { priorityCountries } from '../src/priority-countries.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const companiesPath=resolve(root,'src/data/companies.js');
@@ -14,16 +15,16 @@ const careerPattern=/\b(?:careers?|jobs?|vacanc(?:y|ies)|positions?|open roles?|
 const listingPattern=/\b(?:careers?|jobs?|vacanc(?:y|ies)|positions?|open roles?|openings?|opportunities|karriere|karrier|kariera|stellen(?:angebote|markt)?|offene stellen|emploi|emplois|carri[eè]res?|recrutement|postes?|trabajo|empleo|vacantes?|trabaja con nosotros|lavora con noi|posizioni aperte|carreiras?|vagas|trabalhe conosco|praca|oferty pracy|vacatures|werken bij|volna mista|allas)\b/i;
 const editorialPathPattern=/\/(?:blog|news|article|articles|insights|press|stories)(?:\/|$)/i;
 const sharedAtsPattern=/(?:greenhouse\.io|lever\.co|ashbyhq\.com|myworkdayjobs\.com|smartrecruiters\.com|workable\.com|bamboohr\.com|jobvite\.com|teamtailor\.com)$/i;
+// Priority countries go first so the maxCandidates cut never drops them. They are small markets,
+// so one combined query per country over the past week; known companies are skipped anyway.
 const searches=[
+  ...priorityCountries.map(({name,geoId})=>['QA OR AQA OR SDET OR "test automation"',name,false,geoId,'r604800']),
   ['QA Engineer','European Union',false],
   ['AQA Engineer','European Union',false],
   ['SDET','European Union',false],
   ['QA Engineer','United Kingdom',false],
   ['AQA Engineer','United Kingdom',false],
   ['SDET','United Kingdom',false],
-  ['QA Engineer','Cyprus',false],
-  ['AQA Engineer','Cyprus',false],
-  ['SDET','Cyprus',false],
   ['QA Engineer','Worldwide',true],
   ['AQA Engineer','Worldwide',true],
   ['SDET','Worldwide',true]
@@ -236,7 +237,8 @@ async function careerUrlFor(website,job) {
 }
 
 function geography(location,remote) {
-  if(/cyprus|limassol|nicosia|paphos/i.test(location)) return ['Cyprus',location||'Remote'];
+  const priority=priorityCountries.find(({pattern})=>pattern.test(location));
+  if(priority) return [priority.name,location||'Remote'];
   if(/united kingdom|\buk\b|london|manchester|edinburgh|belfast/i.test(location)) return ['United Kingdom',location||'Remote'];
   if(/europe|european union|emea/i.test(location)) return ['Europe',location||'Remote'];
   return [remote?'Global':'Europe',remote?'Remote':location||'Remote'];
@@ -251,21 +253,26 @@ const knownNames=new Set(companies.map(company=>companyKey(company.name)));
 const knownHosts=new Set(companies.map(company=>{try{return new URL(company.careerUrl).hostname.replace(/^www\./,'');}catch{return'';}}).filter(host=>host&&!sharedAtsPattern.test(host)));
 const discoveredJobs=[];
 
-for(const [keyword,location,remote] of searches) {
+for(const [keyword,location,remote,geoId,postedWithin='r86400'] of searches) {
   const url=new URL('https://www.linkedin.com/jobs/search/');
   url.searchParams.set('keywords',keyword);
-  url.searchParams.set('location',location);
-  url.searchParams.set('f_TPR','r86400');
+  url.searchParams.set(geoId?'geoId':'location',geoId||location);
+  url.searchParams.set('f_TPR',postedWithin);
   url.searchParams.set('sortBy','DD');
   if(remote) url.searchParams.set('f_WT','2');
   try {
-    const page=await fetchText(url.href);
+    // About half the searches hit LinkedIn's rate limit; one slower retry recovers most of them.
+    const page=await fetchText(url.href).catch(async error=>{
+      if(!error.message.startsWith('429')) throw error;
+      await sleep(8000);
+      return fetchText(url.href);
+    });
     discoveredJobs.push(...parseCards(page.html).map(job=>({...job,remote})));
     console.log(`✓ LinkedIn ${keyword} · ${location}`);
   } catch(error) {
     console.warn(`× LinkedIn ${keyword} · ${location}: ${error.message}`);
   }
-  await sleep(650);
+  await sleep(1500);
 }
 
 const discoveredByCompany=new Map();

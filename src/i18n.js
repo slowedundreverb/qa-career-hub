@@ -69,6 +69,7 @@ const en = {
   'В терминале проекта выполните npm run update:jobs. Каждый источник проверяется независимо.': 'Run npm run update:jobs in the project terminal. Every source is checked independently.',
   'Сбросить фильтры': 'Reset filters',
   'Показать ещё': 'Show more',
+  'Приоритетные страны': 'Priority countries',
   'Статистика': 'Statistics',
   'Компании, которые активно набирают QA': 'Companies actively hiring QA',
   'Весь рынок': 'Whole market',

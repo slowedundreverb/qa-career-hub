@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { publishedDate } from './lib/published-date.mjs';
+import { priorityCountries } from '../src/priority-countries.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const root = resolve(dirname(scriptPath), '..');
@@ -144,7 +145,7 @@ const regions = {
 };
 const regionOf = location => Object.entries(regions).find(([,pattern])=>pattern.test(location))?.[0] || 'Other';
 const countryPatterns = [
-  ['Cyprus', /\b(?:cyprus|limassol|nicosia|paphos|ypsonas|latsia|lefkosia|cy)\b/i],
+  ...priorityCountries.map(({name,pattern})=>[name,pattern]),
   ['United Arab Emirates', /\b(?:united arab emirates|uae|dubai|abu dhabi)\b/i],
   ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus)\b/i],
   ['United Kingdom', /\b(?:united kingdom|uk|london|manchester|edinburgh|belfast)\b/i],
@@ -157,8 +158,6 @@ const countryPatterns = [
   ['Ireland', /\b(?:ireland|dublin|cork|\birl\b)\b/i],
   ['Poland', /\b(?:poland|warsaw|krakow|kraków|wroclaw|wrocław|gdansk|gdańsk)\b/i],
   ['Portugal', /\b(?:portugal|lisbon|porto)\b/i],
-  ['Serbia', /\b(?:serbia|belgrade|novi sad)\b/i],
-  ['Armenia', /\b(?:armenia|yerevan)\b/i],
   ['Estonia', /\b(?:estonia|tallinn|tartu)\b/i],
   ['Czech Republic', /\b(?:czech(?: republic|ia)?|prague|\bcze\b)\b/i],
   ['Romania', /\b(?:romania|bucharest|cluj)\b/i],
@@ -166,7 +165,6 @@ const countryPatterns = [
   ['Greece', /\b(?:greece|athens|thessaloniki)\b/i],
   ['Malta', /\b(?:malta|valletta)\b/i],
   ['Ukraine', /\b(?:ukraine|kyiv|kiev|lviv)\b/i],
-  ['Georgia', /\b(?:georgia|tbilisi|batumi)\b/i],
   ['Sweden', /\b(?:sweden|stockholm)\b/i],
   ['Denmark', /\b(?:denmark|copenhagen)\b/i],
   ['Norway', /\b(?:norway|oslo)\b/i],
@@ -225,7 +223,7 @@ const techNames=['Java','Selenium','Appium','TestNG','JUnit','Maven','Gradle','R
 const tech = text => techNames.filter(x => new RegExp(x.replace('/','\\/'),'i').test(text));
 const level = title => /lead|staff|principal/i.test(title)?'Lead':/senior|sr\.?/i.test(title)?'Senior':/junior|graduate|entry/i.test(title)?'Junior':'Middle';
 const format = text => /remote|telecommute/i.test(text)?'Remote':/hybrid/i.test(text)?'Hybrid':'On-site';
-const score = (title,text,location) => Math.min(98, 62 + (/manual|quality assurance|qa engineer/i.test(title)?12:0) + (/mobile|ios|android/i.test(text)?8:0) + (/api|postman|rest/i.test(text)?7:0) + (/java|selenium|appium/i.test(text)?6:0) + (/cyprus|limassol/i.test(location)?8:0));
+const score = (title,text,location) => Math.min(98, 62 + (/manual|quality assurance|qa engineer/i.test(title)?12:0) + (/mobile|ios|android/i.test(text)?8:0) + (/api|postman|rest/i.test(text)?7:0) + (/java|selenium|appium/i.test(text)?6:0) + (priorityCountries.some(({pattern})=>pattern.test(location))?8:0));
 
 async function fetchJSON(url, headers={}) {
   let lastError;

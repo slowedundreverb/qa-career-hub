@@ -7,6 +7,7 @@ import { curriculumEn, tracksEn, questionsEn } from './data/english-content.js';
 import { localizeDocument, translateUiText } from './i18n.js';
 import { worldMap } from './data/world-map.js';
 import { isAgency, sectorOf } from './sectors.js';
+import { priorityCountries, priorityCountryOf, isPriorityCountry } from './priority-countries.js';
 
 const app = document.querySelector('#app');
 const saved = JSON.parse(localStorage.getItem('qa-hub-state') || '{}');
@@ -245,11 +246,13 @@ function jobType(j) {
 // Publication time in ms, 0 when the source gave no date or one in an unknown format.
 const published = j => Date.parse(j.publishedAt) || 0;
 
+// Priority countries lead the feed whichever sort is chosen.
 function filteredJobs() {
   const since = state.fresh === 'all' ? 0 : Date.now() - state.fresh * 864e5;
   return jobs.filter(j => {
     const hay = `${j.title} ${j.company} ${j.industry||''} ${j.location} ${(j.technologies || []).join(' ')}`.toLowerCase();
     const country = state.location.startsWith('country:') ? state.location.slice(8) : '';
+    const place = state.location.startsWith('place:') ? state.location.slice(6) : '';
     const europeRemote = j.format === 'Remote' && /europe|global|worldwide|anywhere/i.test(j.location);
     return (!state.favoritesOnly || state.favorites.has(j.id)) &&
       (!state.jobSearch || hay.includes(state.jobSearch.toLowerCase())) &&
@@ -258,9 +261,9 @@ function filteredJobs() {
       (state.format === 'all' || j.format === state.format) &&
       (state.level === 'all' || j.level === state.level) &&
       (!since || published(j) >= since) &&
-      (state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote))) &&
+      (state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote))) &&
       j.status !== 'closed';
-  }).sort((a,b) => state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : published(b)-published(a));
+  }).sort((a,b) => isPriorityCountry(b.country) - isPriorityCountry(a.country) || (state.sort === 'fit' ? (b.matchScore||0)-(a.matchScore||0) : published(b)-published(a)));
 }
 
 // All 3.6k cards plus the company directory came to ~135k DOM nodes and froze the tab for a second, so the list is paged.
@@ -309,7 +312,7 @@ function renderJobs() {
         <button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button" aria-expanded="${state.jobFiltersOpen}" aria-controls="job-filter-options"><span>${state.jobFiltersOpen?'Скрыть':'Фильтры'}</span>${activeFilterCount?`<b>${activeFilterCount}</b>`:''}</button>
         <div class="filter-options" id="job-filter-options">
           ${select('job-company',[['all',`Все компании · ${employers.length}`],...employerOptions],state.company,'wide')}
-          ${select('job-location',[['all','Вся география'],['remote','Только remote'],...focusCountries.map(x=>[`country:${x.toLowerCase()}`,`${x} + remote EU`]),...regions.map(x=>[x.toLowerCase(),x])],state.location)}
+          ${select('job-location',[['all','Вся география'],['priority','Приоритетные страны'],...priorityCountries.map(c=>[`place:${c.name}`,regionName(c.code)]),['remote','Только remote'],...focusCountries.map(x=>[`country:${x.toLowerCase()}`,`${x} + remote EU`]),...regions.map(x=>[x.toLowerCase(),x])],state.location)}
           ${select('job-type',[['all','Все роли'],['manual','Manual QA'],['aqa','Automation'],['java','Java AQA'],['sdet','SDET']],state.type)}
           ${select('job-level',[['all','Любой уровень'],['Junior','Junior'],['Middle','Middle'],['Senior','Senior'],['Lead','Lead']],state.level)}
           ${select('job-format',[['all','Любой формат'],['Remote','Remote'],['Hybrid','Hybrid'],['On-site','Офис']],state.format)}
@@ -377,7 +380,7 @@ function companiesDrawer() {
   const card=({company:c,count})=>`<article class="company-entry">
     <a href="${esc(c.careerUrl)}" target="_blank" rel="noreferrer">
       ${companyLogo(c.name,true)}
-      <div><b>${esc(c.name)}</b><small>${esc(c.city)} · ${esc(c.industry)}</small></div><i>${c.priority==='high'?'Кипр':'↗'}</i>
+      <div><b>${esc(c.name)}</b><small>${esc(c.city)} · ${esc(c.industry)}</small></div><i>${priorityCountryOf(c.country)?esc(regionName(priorityCountryOf(c.country).code)):'↗'}</i>
       <em>${count}${coveredEmployers.has(companyKey(c.name))?' QA':' · ссылка'}</em>
     </a>
   </article>`;
