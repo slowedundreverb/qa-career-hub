@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { isLikelyDirectJobUrl } from './lib/career-urls.mjs';
-import { priorityCountries } from '../src/priority-countries.js';
+import { priorityCountries, excludedCountries } from '../src/priority-countries.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const companiesPath=resolve(root,'src/data/companies.js');
@@ -287,6 +287,7 @@ for(const job of discoveredJobs) {
 }
 const candidates=[...discoveredByCompany.values()]
   .filter(job=>!knownNames.has(companyKey(job.company)))
+  .filter(job=>!excludedCountries.some(({pattern})=>pattern.test(job.location)))
   .slice(0,maxCandidates);
 const additions=[];
 const rejected=[];

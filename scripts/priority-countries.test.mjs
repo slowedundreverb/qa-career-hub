@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { priorityCountries, isPriorityCountry } from '../src/priority-countries.js';
+import { priorityCountries, isPriorityCountry, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
 
 const countryOf = location => priorityCountries.find(({ pattern }) => pattern.test(location))?.name;
 
@@ -19,4 +19,13 @@ test('priority countries are told apart from look-alike places', () => {
   assert.ok(isPriorityCountry('Cyprus / Greece'));
   assert.ok(!isPriorityCountry('United States'));
   assert.ok(!isPriorityCountry(undefined));
+});
+
+test('only vacancies limited to excluded countries are dropped', () => {
+  assert.ok(excludedCountries[0].pattern.test('Bengaluru, Karnataka, India'));
+  assert.ok(!excludedCountries[0].pattern.test('Indianapolis, Indiana'));
+  assert.ok(isExcludedCountry('India'));
+  assert.ok(!isExcludedCountry('United States / India'));
+  assert.ok(!isExcludedCountry('Worldwide'));
+  assert.ok(!isExcludedCountry(''));
 });

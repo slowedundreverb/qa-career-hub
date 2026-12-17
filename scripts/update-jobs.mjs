@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { publishedDate } from './lib/published-date.mjs';
-import { priorityCountries } from '../src/priority-countries.js';
+import { priorityCountries, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const root = resolve(dirname(scriptPath), '..');
@@ -179,7 +179,7 @@ const countryPatterns = [
   ['Croatia', /\b(?:croatia|zagreb)\b/i],
   ['Slovakia', /\b(?:slovakia|bratislava)\b/i],
   ['Israel', /\b(?:israel|tel aviv|jerusalem)\b/i],
-  ['India', /\b(?:india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|\bind\b)\b/i],
+  ...excludedCountries.map(({name,pattern})=>[name,pattern]),
   ['Singapore', /\b(?:singapore)\b/i],
   ['Malaysia', /\b(?:malaysia|kuala lumpur|\bmys\b)\b/i],
   ['Hong Kong', /\b(?:hong kong)\b/i],
@@ -681,6 +681,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   let jobs=[...new Map(all.map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
+    .filter(job=>!isExcludedCountry(job.country))
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
