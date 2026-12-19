@@ -1,4 +1,4 @@
-export const jobLevel = title => /lead|staff|principal/i.test(title)?'Lead':/senior|sr\.?/i.test(title)?'Senior':/junior|graduate|entry/i.test(title)?'Junior':'Middle';
+export const jobLevel = title => /\b(lead|staff|principal|head of|manager|director|architect|vp)\b/i.test(title)?'Lead':/senior|\bsr\b/i.test(title)?'Senior':/\b(junior|jr|graduate|entry|intern(ship)?|trainee|apprentice)\b/i.test(title)?'Junior':'Middle';
 
 export function jobType(j) {
   const v = `${j.title} ${(j.technologies || []).join(' ')}`.toLowerCase();
