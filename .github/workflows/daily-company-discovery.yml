@@ -70,6 +70,7 @@ jobs:
           else
             git config user.name "qa-career-hub-bot"
             git config user.email "qa-career-hub-bot@users.noreply.github.com"
+            mkdir -p salary/data salary/logs
             git add README.md index.json daily/ salary/data salary/logs
             git commit -m "Archive QA company discovery for $(date -u +%F)"
             git pull --rebase
