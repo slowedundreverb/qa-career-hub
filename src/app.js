@@ -8,7 +8,7 @@ import { curriculumEn, tracksEn, questionsEn } from './data/english-content.js';
 import { localizeDocument, translateUiText } from './i18n.js';
 import { worldMap } from './data/world-map.js';
 import { isAgency, sectorOf } from './sectors.js';
-import { jobType } from './job-classify.js';
+import { jobType, payOf as payOfJob } from './job-classify.js';
 import { priorityCountries, priorityCountryOf, isPriorityCountry } from './priority-countries.js';
 
 const app = document.querySelector('#app');
@@ -252,13 +252,14 @@ function jobMatches(j, skip) {
     (skip === 'location' || state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote)));
 }
 
-// The pipeline's pay for a vacancy: its own entry, else its country's estimate, else the remote one.
-const payOf = j => salaries.jobs[j.id] ?? salaries.countries[String(j.country || '').split(' / ')[0]] ?? salaries.countries.Remote ?? null;
+const payOf = j => payOfJob(j, salaries);
+// The stub file (shadow mode) has no date: the site then looks as it did before salaries, without the toggle and the sources line.
+const salariesLive = salaries.updatedAt != null;
 
 // "Сначала свежие": priority countries first, then the newest. "По зарплате": by EUR gross per month, no pinning, newest first on a tie.
 function filteredJobs() {
   const list = jobs.filter(j => jobMatches(j));
-  if (state.sort === 'salary') return list.sort((a,b) => (payOf(b)?.sort ?? -1) - (payOf(a)?.sort ?? -1) || published(b)-published(a));
+  if (state.sort === 'salary' && salariesLive) return list.sort((a,b) => (payOf(b)?.sort ?? -1) - (payOf(a)?.sort ?? -1) || published(b)-published(a));
   return list
     .sort((a,b) => isPriorityCountry(b.country) - isPriorityCountry(a.country) || published(b)-published(a));
 }
@@ -338,11 +339,11 @@ function renderJobs() {
       <div class="jobs-toolbar">
         <p class="jobs-total">${qaJobs(list.length)}</p>
         ${applied.length?`<div class="applied-filters">${applied.map(([key,text])=>`<button type="button" class="applied-filter" data-clear-filter="${key}" aria-label="Убрать фильтр ${esc(text)}">${esc(text)}<span aria-hidden="true">×</span></button>`).join('')}<button type="button" class="reset-filters" data-reset-filters>Сбросить всё</button></div>`:''}
-        <div class="sort-switch" role="group" aria-label="Сортировка">${[['fresh','Сначала свежие'],['salary','По зарплате']].map(([value,text])=>`<button type="button" data-sort="${value}" aria-pressed="${state.sort===value}">${text}</button>`).join('')}</div>
+        ${salariesLive?`<div class="sort-switch" role="group" aria-label="Сортировка">${[['fresh','Сначала свежие'],['salary','По зарплате']].map(([value,text])=>`<button type="button" data-sort="${value}" aria-pressed="${state.sort===value}">${text}</button>`).join('')}</div>`:''}
       </div>
       <div class="jobs-list">${list.length ? list.slice(0, state.jobsShown).map(jobCard).join('') : emptyJobs()}</div>
       ${list.length > state.jobsShown ? `<button type="button" class="show-more-jobs" id="show-more-jobs">Показать ещё <span>${state.jobsShown} из ${list.length}</span></button>` : ''}
-      <p class="salary-sources">Зарплаты: вакансии работодателей, <a href="https://www.adzuna.com" target="_blank" rel="noreferrer">Adzuna</a>, Himalayas, Jobicy, Eurostat, Geostat, Статистическое агентство Узбекистана, Armstat, Бюро национальной статистики Казахстана, Всемирный банк, НБ Грузии, ЕЦБ</p>
+      ${salariesLive?`<p class="salary-sources">Зарплаты: вакансии работодателей, <a href="https://www.adzuna.com" target="_blank" rel="noreferrer">Adzuna</a>, Himalayas, Jobicy, Eurostat, Geostat, Статистическое агентство Узбекистана, Armstat, Бюро национальной статистики Казахстана, Всемирный банк, НБ Грузии, ЕЦБ</p>`:''}
     </section>
   </main>${companiesDrawer()}${aboutDialog()}`);
   bindJobs();
@@ -367,7 +368,9 @@ const payLine = (entry, factor) => {
   const { low, high } = entry;
   return low === high ? money.format(low * factor) : money.formatRange(low * factor, high * factor);
 };
-const payBadge = entry => `<span class="job-tile-salary">${entry.kind === 'estimate' ? '≈ ' : ''}${payLine(entry, 1)} в месяц<small>${payLine(entry, 12)} в год · ${entry.basis === 'net' ? 'на руки' : 'до налогов'}</small></span>`;
+const payBadgeOf = entry => `<span class="job-tile-salary">${entry.kind === 'estimate' ? '≈ ' : ''}${payLine(entry, 1)} в месяц<small>${payLine(entry, 12)} в год · ${entry.basis === 'net' ? 'на руки' : 'до налогов'}</small></span>`;
+// A bad currency in the salary file must not blank the list: fall back to the vacancy's own badge.
+const payBadge = j => { const entry = payOf(j); if (entry) try { return payBadgeOf(entry); } catch {} return salaryBadge(j.salary); };
 // "вчера", "16 дней назад"; older posts get a plain date so a year-old vacancy does not read as fresh.
 const postedAgo = value => {
   const days = Math.round((new Date(value).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 864e5);
@@ -383,7 +386,7 @@ function jobCard(j) {
     <header class="job-tile-head">${companyLogo(j.company)}<div class="job-tile-employer">${careerUrl?`<a href="${esc(careerUrl)}" target="_blank" rel="noreferrer">${esc(j.company)}</a>`:`<b>${esc(j.company)}</b>`}<span>${esc(jobCountry(j))}</span></div></header>
     <h3><a href="${esc(j.url)}" target="_blank" rel="noreferrer">${esc(j.title)}</a></h3>
     <p class="job-tile-where"><span title="${esc(j.location)}">${esc(j.location)}</span>${published(j)?`<span>${postedAgo(j.publishedAt)}</span>`:''}</p>
-    <footer class="job-tile-foot">${j.format?`<span>${workFormats[j.format]||esc(j.format)}</span>`:''}${j.level?`<span>${esc(j.level)}</span>`:''}${payOf(j) ? payBadge(payOf(j)) : salaryBadge(j.salary)}</footer>
+    <footer class="job-tile-foot">${j.format?`<span>${workFormats[j.format]||esc(j.format)}</span>`:''}${j.level?`<span>${esc(j.level)}</span>`:''}${payBadge(j)}</footer>
   </article>`;
 }
 

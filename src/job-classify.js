@@ -9,3 +9,7 @@ export function jobType(j) {
 }
 
 export const salaryRole = j => jobType(j) === 'manual' ? 'manual' : 'automation';
+
+// The pipeline's pay for a vacancy: its own entry; without one, the country's estimate only when the vacancy states
+// no salary (the employer's figure wins), and the remote estimate only for a remote vacancy.
+export const payOf = (j, salaries) => salaries.jobs[j.id] ?? (j.salary ? null : salaries.countries[String(j.country || '').split(' / ')[0]] ?? (j.format === 'Remote' ? salaries.countries.Remote : null)) ?? null;
