@@ -20,6 +20,7 @@ try {
 
 const sources = [
   { type:'lever', token:'binance', company:'Binance', industry:'Fintech' },
+  { type:'greenhouse', token:'binance', company:'Binance', industry:'Fintech' }, // most openings moved here; Lever still has a few
   { type:'lever', token:'capital', company:'Capital.com', industry:'Fintech' },
   { type:'lever', token:'cartrawler', company:'CarTrawler', industry:'TravelTech' },
   { type:'greenhouse', token:'datadog', company:'Datadog', industry:'Technology' },
@@ -109,7 +110,7 @@ const sources = [
   { type:'workable', token:'payabl', company:'payabl.', industry:'Payments' },
   { type:'workable', token:'thesoul-publishing-1', company:'TheSoul Publishing', industry:'MediaTech' },
   { type:'smartrecruiters', token:'Playtech', company:'Playtech', industry:'iGaming' },
-  { type:'bamboohr', token:'fxpro', company:'FxPro', industry:'Fintech' },
+  { type:'greenhouse', token:'fxpro', company:'FxPro', industry:'Fintech' }, // moved from BambooHR, which kept 2 stale openings
   { type:'workday', host:'browserstack.wd3.myworkdayjobs.com', tenant:'browserstack', site:'External', company:'BrowserStack', industry:'Testing' },
   { type:'workday', host:'ncratleos.wd1.myworkdayjobs.com', tenant:'ncratleos', site:'ext_non_usalteos', company:'NCR Atleos', industry:'Fintech' },
   { type:'workday', host:'mastercard.wd1.myworkdayjobs.com', tenant:'mastercard', site:'CorporateCareers', company:'Mastercard', industry:'Payments' },
