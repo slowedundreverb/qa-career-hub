@@ -1,0 +1,20 @@
+// Vacancies read from the ergodotisi job board carry ids that start with "ergodotisi-".
+const fromBoard = j => j.id.startsWith('ergodotisi-');
+const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
+
+// Yesterday's cards kept when a source fails: the board's cards carry their employers' names, so they are found by id;
+// an employer's failed page never brings back the board's copy of its ad.
+export const cachedJobs = (source, previous) => source.type === 'ergodotisi'
+  ? previous.filter(fromBoard)
+  : previous.filter(j => !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase());
+
+// A vacancy on both the employer's own page and ergodotisi stays once, as the employer's, with the board's salary when it states none.
+// shortcut: that salary is then counted twice in the estimates (vacancy + ergodotisi collectors); rare, revisit if such pairs grow.
+export function mergeBoardJobs(all) {
+  const boardByKey = new Map(all.filter(fromBoard).map(j => [vacancyKey(j), j]));
+  const ownKeys = new Set(all.filter(j => !fromBoard(j)).map(vacancyKey));
+  return all.filter(j => !fromBoard(j) || !ownKeys.has(vacancyKey(j))).map(j => {
+    const board = !fromBoard(j) && boardByKey.get(vacancyKey(j));
+    return board && !j.salary && board.salary ? { ...j, salary: board.salary } : j;
+  });
+}

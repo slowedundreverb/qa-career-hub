@@ -1,10 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
+import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
 import { publishedDate } from './lib/published-date.mjs';
-import { parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
+import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
 import { priorityCountries, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
 
@@ -128,7 +129,9 @@ const sources = [
   { type:'direct', company:'icligo', industry:'TravelTech', jobs:[
     { title:'Junior Quality Assurance Engineer (M/F/D)', location:'Vila Nova de Gaia, Porto, Portugal', format:'Hybrid', level:'Middle', description:'Manual and automated testing of web and mobile products, including API, regression, integration and performance testing.', technologies:['API','Postman','Selenium','Cypress','Playwright','CI/CD'], url:'https://www.icligo.com/en/careers' }
   ]},
-  { type:'pke', company:'PKE', industry:'Technology', url:'https://bewerbung.pke.at/jobportal/programme/onlinebewerbung_uebersicht.asp?template=2', location:'Austria' }
+  { type:'pke', company:'PKE', industry:'Technology', url:'https://bewerbung.pke.at/jobportal/programme/onlinebewerbung_uebersicht.asp?template=2', location:'Austria' },
+  // The Cyprus job board ergodotisi.com; its parser lives in the private repo, so a run without that checkout skips it.
+  ...(process.env.QA_HUB_PRIVATE_ROOT?[{ type:'ergodotisi', company:'ergodotisi.com', industry:'Not specified', includeAllQuality:true }]:[]),
 ];
 
 const qa = /\b(qa|quality assurance|quality engineer|test engineer|software tester|sdet|test automation|automation engineer|quality analyst)\b/i;
@@ -582,6 +585,18 @@ async function fetchSource(source) {
     }
     return rows;
   }
+  if(source.type==='ergodotisi') {
+    const board=await import(pathToFileURL(resolve(process.env.QA_HUB_PRIVATE_ROOT,'salary/src/collectors/ergodotisi.ts')).href);
+    const pages=await board.ergodotisiPages(url=>fetchText(url));
+    if(!pages) throw new Error('no job cards on the ergodotisi list page');
+    const today=new Date().toISOString().slice(0,10);
+    return pages.flatMap(html=>board.ergodotisiJobs(html,today)).map(j=>toJob({...source,company:j.company||source.company},{
+      id:`ergodotisi-${j.page}`,title:j.title,description:j.arrangement||'',location:j.location||'Cyprus',url:j.url,publishedAt:j.publishedAt,
+      sourceLabel:board.ERGODOTISI_LABEL,
+      // normalizeSalary drops the board's "€1–1" placeholders
+      salary:j.salary?normalizeSalary(j.salary.min,j.salary.max??j.salary.min,j.salary.currency,j.salary.period):null
+    }));
+  }
   if(source.type==='career') {
     const first=await fetchText(source.url);
     let rows=discoveredJobs(first.text,first.url,source);
@@ -654,7 +669,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   for(const result of sourceResults){
     if(result.error){
-      const cached=previousJobs.filter(job=>job.company.toLowerCase()===result.source.company.toLowerCase());
+      const cached=cachedJobs(result.source,previousJobs);
       const evidence=result.source.discovery==='linkedin'?result.source.evidence:null;
       const evidenceJob=evidence?.title&&evidence?.url?toJob(result.source,{
         id:`linkedin-evidence-${result.source.company}-${evidence.url}`,
@@ -684,7 +699,7 @@ export async function collectJobs({checkCompanies=false}={}) {
     catch(error){report.errors.push(`LinkedIn adapter: ${error.message}`);}
   }
 
-  let jobs=[...new Map(all.map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
+  let jobs=[...new Map(mergeBoardJobs(all).map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
     .filter(job=>!isExcludedCountry(job.country))
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));

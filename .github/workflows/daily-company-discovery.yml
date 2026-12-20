@@ -37,18 +37,20 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Discover companies from public LinkedIn searches
         run: npm run discover:linkedin -- --write
-      - name: Refresh official vacancy sources
-        run: npm run update:jobs
-      - name: Cache logos for newly discovered companies
-        run: npm run update:logos
-      - name: Audit LinkedIn discoveries against official roles
-        run: npm run verify:linkedin-discoveries
       - name: Checkout private discovery archive
         uses: actions/checkout@v4
         with:
           repository: slowedundreverb/qa-career-hub-private-log
           ssh-key: ${{ secrets.COMPANY_LOG_DEPLOY_KEY }}
           path: private-company-log
+      - name: Refresh official vacancy sources
+        env:
+          QA_HUB_PRIVATE_ROOT: ${{ github.workspace }}/private-company-log # the ergodotisi job-board parser lives there
+        run: npm run update:jobs
+      - name: Cache logos for newly discovered companies
+        run: npm run update:logos
+      - name: Audit LinkedIn discoveries against official roles
+        run: npm run verify:linkedin-discoveries
       - name: Salary estimates
         id: salary
         continue-on-error: true
