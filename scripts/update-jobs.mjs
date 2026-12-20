@@ -414,6 +414,7 @@ async function verifyDiscoveredJobs(rows,source) {
       const page=await fetchText(row.url,{timeout:14000});
       const verifiedTitle=pageJobTitle(page.text);
       if(!verifiedTitle) return null;
+      if(/\bjob description\b/i.test(verifiedTitle)) return null; // a recruiter's template article ("QA engineer job description."), not a vacancy
       const structuredJobs=jsonLdJobs(page.text,source,page.url);
       const structured=structuredJobs.find(job=>job.url===page.url)||structuredJobs[0];
       const pageSalary=()=>parseSalaryText(strip(page.text));
