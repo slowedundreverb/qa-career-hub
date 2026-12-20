@@ -361,7 +361,7 @@ const salaryBadge = salary => {
   const money = new Intl.NumberFormat(state.locale === 'en' ? 'en-GB' : 'ru', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: max < 10000 ? 1 : 0 });
   return `<span class="job-tile-salary" title="Зарплата из вакансии">${min === max ? money.format(min) : money.formatRange(min, max)}<small>${salaryPeriods[period]}</small></span>`;
 };
-// Pipeline pay, two lines: "≈ 3 200 € в месяц" / "38 400 € в год · до налогов"; an employer's own range has no "≈".
+// Pipeline pay, two lines: "≈ 2 700–3 200 € в месяц" (market middle to ask) / "32 400–38 400 € в год · до налогов"; an employer's own range has no "≈".
 const payLine = (entry, factor) => {
   const money = new Intl.NumberFormat(state.locale === 'en' ? 'en-GB' : 'ru', { style: 'currency', currency: entry.currency, maximumFractionDigits: 0 });
   const { low, high } = entry;
