@@ -58,7 +58,7 @@ jobs:
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           QA_HUB_PUBLIC_ROOT: ${{ github.workspace }}
           SALARY_ACCEPT: ${{ inputs.salary_accept && '1' || '' }}
-          SALARY_PUBLISH: '0' # «в тени» до согласия пользователя (задача 18)
+          SALARY_PUBLISH: '1' # the user approved the numbers on 2026-12-20
         run: node private-company-log/salary/src/run.ts
       - name: Build private daily archive
         run: npm run archive:company-discovery -- --output private-company-log
