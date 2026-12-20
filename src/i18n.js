@@ -50,8 +50,6 @@ const en = {
   'Сначала свежие': 'Newest first',
   'По зарплате': 'By salary',
   'Сортировка': 'Sort',
-  'Зарплаты: вакансии работодателей,': 'Salary data: employer vacancies,',
-  ', Himalayas, Jobicy, Eurostat, Geostat, Статистическое агентство Узбекистана, Armstat, Бюро национальной статистики Казахстана, Всемирный банк, НБ Грузии, ЕЦБ': ', Himalayas, Jobicy, Eurostat, Geostat, Statistics Agency of Uzbekistan, Armstat, Bureau of National Statistics of Kazakhstan, World Bank, National Bank of Georgia, ECB',
   'в час': 'an hour',
   'Сначала свежие': 'Newest first',
   'По совпадению': 'Best match',

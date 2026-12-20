@@ -3783,14 +3783,3 @@ button.stats-row.selected {
     margin-left: 0;
   }
 }
-
-.salary-sources {
-  margin: 28px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.salary-sources a {
-  color: inherit;
-  text-decoration: underline;
-}

@@ -343,7 +343,6 @@ function renderJobs() {
       </div>
       <div class="jobs-list">${list.length ? list.slice(0, state.jobsShown).map(jobCard).join('') : emptyJobs()}</div>
       ${list.length > state.jobsShown ? `<button type="button" class="show-more-jobs" id="show-more-jobs">Показать ещё <span>${state.jobsShown} из ${list.length}</span></button>` : ''}
-      ${salariesLive?`<p class="salary-sources">Зарплаты: вакансии работодателей, <a href="https://www.adzuna.com" target="_blank" rel="noreferrer">Adzuna</a>, Himalayas, Jobicy, Eurostat, Geostat, Статистическое агентство Узбекистана, Armstat, Бюро национальной статистики Казахстана, Всемирный банк, НБ Грузии, ЕЦБ</p>`:''}
     </section>
   </main>${companiesDrawer()}${aboutDialog()}`);
   bindJobs();
