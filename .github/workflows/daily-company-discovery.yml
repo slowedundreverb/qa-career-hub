@@ -46,6 +46,7 @@ jobs:
       - name: Refresh official vacancy sources
         env:
           QA_HUB_PRIVATE_ROOT: ${{ github.workspace }}/private-company-log # the ergodotisi job-board parser lives there
+          QA_HUB_PUBLIC_ROOT: ${{ github.workspace }} # the parser's modules read this repo's files
         run: npm run update:jobs
       - name: Cache logos for newly discovered companies
         run: npm run update:logos
