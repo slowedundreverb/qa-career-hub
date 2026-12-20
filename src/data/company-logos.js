@@ -621,6 +621,7 @@ export const companyLogos = {
   "c3 ai": "./src/assets/company-logos/c3-ai.png",
   "c6 bank": "./src/assets/company-logos/c6-bank.png",
   "caa club group": "./src/assets/company-logos/caa-club-group.png",
+  "caceis": "./src/assets/company-logos/caceis.png",
   "caci digital experience (formerly cyber-duck)": "./src/assets/company-logos/caci-digital-experience-formerly-cyber-duck.png",
   "caci international inc": "./src/assets/company-logos/caci-international-inc.png",
   "caci ltd": "./src/assets/company-logos/caci-ltd.png",
