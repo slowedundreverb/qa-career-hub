@@ -23,3 +23,6 @@ export function isLikelyDirectJobUrl(value) {
     return true;
   }
 }
+
+// Employee stories, blogs and news linked from a jobs section ("/jobs/our-stories/…"): never a vacancy.
+export const editorialPath = /\/(?:[a-z]+-)?(?:blog|news|articles?|insights|press|stories|events?)(?:\/|$)/i;

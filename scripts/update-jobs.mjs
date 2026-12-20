@@ -4,6 +4,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
+import { qaTitle as qa } from './lib/qa-title.mjs';
+import { editorialPath } from './lib/career-urls.mjs';
 import { publishedDate } from './lib/published-date.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
@@ -18,6 +20,8 @@ try {
   }
 } catch {}
 
+// At employers that also hire food, compliance, support or factory QA, only software engineering titles count.
+const mixedEmployerQa = /^(?!.*\b(?:manufactur\w*|supplier|hardware|electrical|mechanical|rf|ic|mcu|reliability|production|food)\b).*\b(?:engineer|sdet|automation|developer|tester)\b/i;
 const sources = [
   { type:'lever', token:'binance', company:'Binance', industry:'Fintech' },
   { type:'greenhouse', token:'binance', company:'Binance', industry:'Fintech' }, // most openings moved here; Lever still has a few
@@ -133,9 +137,41 @@ const sources = [
   { type:'pke', company:'PKE', industry:'Technology', url:'https://bewerbung.pke.at/jobportal/programme/onlinebewerbung_uebersicht.asp?template=2', location:'Austria' },
   // The Cyprus job board ergodotisi.com; its parser lives in the private repo, so a run without that checkout skips it.
   ...(process.env.QA_HUB_PRIVATE_ROOT?[{ type:'ergodotisi', company:'ergodotisi.com', industry:'Not specified', includeAllQuality:true }]:[]),
+  // 2026-12-20: these employers list their vacancies on these boards; their career pages hid them or showed only a few.
+  { type:'greenhouse', token:'connectwise', company:'ConnectWise', industry:'Software Development' },
+  { type:'greenhouse', token:'kaseya', company:'Kaseya', industry:'IT Management' },
+  { type:'lever', token:'qualysoft', company:'Qualysoft', industry:'IT-Dienstleistungen und IT-Beratung' },
+  { type:'smartrecruiters', token:'sportradar', company:'Sportradar', industry:'SportsTech' },
+  { type:'lever', token:'diabolocom', company:'Diabolocom', industry:'Développement de logiciels', apiRegion:'eu' },
+  { type:'greenhouse', token:'stripe', company:'Stripe', industry:'Payments' },
+  { type:'greenhouse', token:'globalli', company:'Globalli', industry:'Financial Services' },
+  { type:'greenhouse', token:'axon', company:'Axon', industry:'Public Safety', titlePattern:mixedEmployerQa },
+  { type:'lever', token:'mobileye', company:'Mobileye', industry:'Artificial Intelligence', apiRegion:'eu', titlePattern:mixedEmployerQa },
+  { type:'lever', token:'unlimit', company:'Unlimit', industry:'Payments' },
+  { type:'ashby', token:'gr8-tech', company:'GR8 Tech', industry:'iGaming' },
+  { type:'greenhouse', token:'sumup', company:'SumUp', industry:'Fintech' },
+  { type:'ashby', token:'mollie', company:'Mollie', industry:'Payments' },
+  { type:'greenhouse', token:'n26', company:'N26', industry:'Fintech' },
+  { type:'smartrecruiters', token:'deliveryhero', company:'Delivery Hero', industry:'E-commerce', titlePattern:mixedEmployerQa },
+  { type:'greenhouse', token:'elastic', company:'Elastic', industry:'Search' },
+  { type:'greenhouse', token:'saucelabs', company:'Sauce Labs', industry:'Testing' },
+  { type:'greenhouse', token:'twilio', company:'Twilio', industry:'Cloud' },
+  { type:'ashby', token:'miro', company:'Miro', industry:'SaaS' },
+  { type:'ashby', token:'docplanner', company:'Docplanner', industry:'HealthTech' },
+  { type:'greenhouse', token:'adyen', company:'Adyen', industry:'Payments', titlePattern:mixedEmployerQa },
+  { type:'ashby', token:'airwallex', company:'Airwallex', industry:'Fintech', titlePattern:mixedEmployerQa },
+  { type:'greenhouse', token:'hellofresh', company:'HelloFresh', industry:'FoodTech / E-commerce', titlePattern:mixedEmployerQa },
+  { type:'ashby', token:'snyk', company:'Snyk', industry:'Security' },
+  { type:'lever', token:'caseware', company:'Caseware', industry:'Software Development' },
+  { type:'lever', token:'openx', company:'OpenX', industry:'Technology, Information and Internet' },
+  { type:'lever', token:'tribe-payments', company:'Tribe Payments', industry:'Financial Services' },
+  { type:'lever', token:'swapcard', company:'Swapcard', industry:'Développement de logiciels' },
+  { type:'smartrecruiters', token:'nielseniq', company:'NielsenIQ', industry:'Information Services', titlePattern:mixedEmployerQa },
+  { type:'greenhouse', token:'coherentsolutions', company:'Coherent Solutions', industry:'Software Development' },
+  { type:'smartrecruiters', token:'wise', company:'Wise', industry:'Fintech', titlePattern:mixedEmployerQa },
+  { type:'workable', token:'starling-bank', company:'Starling Bank', industry:'Fintech' },
 ];
 
-const qa = /\b(qa|quality assurance|quality engineer|test engineer|software tester|sdet|test automation|automation engineer|quality analyst)\b/i;
 const softwareSignal = /software|web|mobile|api|automation|selenium|playwright|cypress|appium|backend|frontend|application|platform|product|javascript|typescript|python|java/i;
 const explicitSoftwareQATitle = /\b(qa|sdet|software test|test automation|quality (?:assurance )?engineer)\b/i;
 // "QA Auditor", "ISO 9001 Lead Auditor", "Internal Auditor – QA": food, pharma, lab and finance audit, never software testing.
@@ -326,6 +362,7 @@ function isConcreteJobUrl(url,listingUrl) {
     const candidateKey=`${candidate.origin}${candidate.pathname}`.replace(/\/$/,'');
     const listingKey=`${listing.origin}${listing.pathname}`.replace(/\/$/,'');
     if(candidateKey===listingKey) return false;
+    if(editorialPath.test(candidate.pathname)) return false;
     const path=`${candidate.pathname}${candidate.search}`;
     if(/\/apply(?:\/|\?|$)/i.test(path)) return true;
     if(/(?:jobs?|vacanc(?:y|ies)|positions?|openings?|careers?|roles?)/i.test(path)) {
@@ -704,7 +741,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   let jobs=[...new Map(mergeBoardJobs(all).map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
-    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)) // also drops cached copies
+    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&qa.test(job.title)) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
