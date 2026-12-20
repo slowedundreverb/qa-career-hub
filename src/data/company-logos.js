@@ -53,6 +53,7 @@ export const companyLogos = {
   "ace analytics": "./src/assets/company-logos/ace-analytics.png",
   "ace development & engineering": "./src/assets/company-logos/ace-development-engineering.png",
   "ace pharmaceuticals": "./src/assets/company-logos/ace-pharmaceuticals.png",
+  "ace technologies": "./src/assets/company-logos/ace-technologies.png",
   "aceolution": "./src/assets/company-logos/aceolution.png",
   "achieve": "./src/assets/company-logos/achieve.png",
   "aci worldwide": "./src/assets/company-logos/aci-worldwide.png",
