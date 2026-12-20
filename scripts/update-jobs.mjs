@@ -138,6 +138,8 @@ const sources = [
 const qa = /\b(qa|quality assurance|quality engineer|test engineer|software tester|sdet|test automation|automation engineer|quality analyst)\b/i;
 const softwareSignal = /software|web|mobile|api|automation|selenium|playwright|cypress|appium|backend|frontend|application|platform|product|javascript|typescript|python|java/i;
 const explicitSoftwareQATitle = /\b(qa|sdet|software test|test automation|quality (?:assurance )?engineer)\b/i;
+// "QA Auditor", "ISO 9001 Lead Auditor", "Internal Auditor – QA": food, pharma, lab and finance audit, never software testing.
+const auditTitle = /\baudit/i;
 const regions = {
   Cyprus: /cyprus|limassol|nicosia/i,
   UAE: /uae|dubai|abu dhabi|united arab emirates/i,
@@ -702,7 +704,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   let jobs=[...new Map(mergeBoardJobs(all).map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
-    .filter(job=>!isExcludedCountry(job.country))
+    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)) // also drops cached copies
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
