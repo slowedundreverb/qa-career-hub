@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
-import { qaTitle as qa } from './lib/qa-title.mjs';
+import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
 import { editorialPath } from './lib/career-urls.mjs';
 import { deelPostings, teamtailorJobs } from './lib/ats-feeds.mjs';
 import { publishedDate } from './lib/published-date.mjs';
@@ -760,7 +760,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   let jobs=[...new Map(mergeBoardJobs(all).map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
-    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&qa.test(job.title)) // also checks cached copies and LinkedIn evidence, which skip the source filter
+    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 

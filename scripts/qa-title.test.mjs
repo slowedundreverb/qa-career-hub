@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { qaTitle } from './lib/qa-title.mjs';
+import { qaTitle, factoryQuality } from './lib/qa-title.mjs';
 
 test('QA titles the old filter already took', () => {
   for (const t of ['QA Engineer', 'Senior Quality Assurance Engineer', 'Test Engineer', 'Software Tester', 'SDET', 'Test Automation Engineer', 'Quality Analyst'])
@@ -24,4 +24,19 @@ test('QA titles on employers\' own career sites', () => {
 test('not QA: security testing, non-testing automation, page headings, words inside other words, unrelated roles', () => {
   for (const t of ['Senior Penetration Tester', 'Network Automation Engineer', 'Accounting Automation Engineer', 'GTM Automation Engineer', 'Value-driven quality engineering', 'Quality Engineering', 'Pen Tester', 'Contest Manager', 'Product Manager', 'Software Engineer', 'Attestation Analyst', 'Latest Analyst', 'Lab Test Specialist', 'Automation Engineering Lead'])
     assert.ok(!qaTitle.test(t), t);
+});
+
+// Factory, supplier, hardware and site quality roles that the QA words also match; all came from the live board.
+test('factory and hardware quality roles are not software QA', () => {
+  for (const t of ['Supplier Quality Engineer', 'Production Quality Engineer', 'Plant Supplier Quality Engineer', 'Production Test Engineer - LabVIEW',
+    'Electrical Test Engineer', 'Hardware Test Engineer', 'Quality Engineer – Manufacturing', 'Senior QA/QC Engineer - Mechanical (m/f/d)', 'MEP QA/QC Manager',
+    'Industrial Quality Engineer', 'Senior QA Engineer - POS Hardware (m/f/d)', 'Quality Engineer - CSV - Pharma', 'Launch Process Quality Engineer'])
+    assert.ok(factoryQuality(t), t);
+});
+
+test('software QA in factory, vehicle, pharma or defence settings stays', () => {
+  for (const t of ['Software QA Engineer, Infotainment, Vehicle Software', 'QA Engineer/Softwaretester Automotive-Software (m/w/d)', 'QA Engineer – Manufacturing Applications',
+    'Senior Engineer QA, Video Post Production', 'QA Automation Engineer, Virtual Power Plant', 'Test Automation Engineer - Pharmaceuticals', '[Sign-on Bonus] Senior QA/QC Engineer (AI Agentic)',
+    'QA Manual Engineer - Pharma Industry', 'Senior QA Engineer for a Defence Program', 'Senior Software Test Engineer - Industrial IoT & Edge Solutions', 'QA Engineer', 'Senior Quality Engineer'])
+    assert.ok(!factoryQuality(t), t);
 });
