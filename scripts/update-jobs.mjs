@@ -6,6 +6,7 @@ import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
 import { qaTitle as qa } from './lib/qa-title.mjs';
 import { editorialPath } from './lib/career-urls.mjs';
+import { deelPostings, teamtailorJobs } from './lib/ats-feeds.mjs';
 import { publishedDate } from './lib/published-date.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
@@ -57,7 +58,7 @@ const sources = [
   { type:'workday', host:'analogdevices.wd1.myworkdayjobs.com', tenant:'analogdevices', site:'External', company:'Analog Devices', industry:'Semiconductors', queries:['R264123'], locationPattern:/Ireland|Limerick|Europe|Remote/i },
   { type:'deel', token:'klarna', company:'Klarna', industry:'Fintech', includeAllQuality:true },
   { type:'greenhouse', token:'justmarkets', company:'JustMarkets', industry:'Fintech / trading' },
-  { type:'greenhouse', token:'rumble-external', company:'Rumble', industry:'MediaTech' },
+  { type:'greenhouse', token:'rumble', company:'Rumble', industry:'MediaTech' },
   { type:'greenhouse', token:'dept', company:'DEPT', industry:'Digital services' },
   { type:'greenhouse', token:'xebiacee', company:'Xebia', industry:'Technology consulting' },
   { type:'greenhouse', token:'ttcglobal', company:'TTC Global', industry:'Testing services' },
@@ -122,9 +123,7 @@ const sources = [
   { type:'workday', host:'worldpay.wd5.myworkdayjobs.com', tenant:'worldpay', site:'Worldpay_External_Careers_Site', company:'Worldpay', industry:'Payments' },
   { type:'workday', host:'tsys.wd1.myworkdayjobs.com', tenant:'tsys', site:'TSYS', company:'Global Payments', industry:'Payments' },
   { type:'workday', host:'zendesk.wd1.myworkdayjobs.com', tenant:'zendesk', site:'zendesk', company:'Zendesk', industry:'SaaS' },
-  { type:'direct', company:'TradingView', industry:'Fintech / trading', jobs:[
-    { title:'Senior Mobile QA Engineer', location:'Cyprus', format:'Hybrid', level:'Senior', description:'Mobile QA for TradingView\'s native iOS and Android apps, including functional, UI, usability and localization testing plus Kotlin/Swift test automation in CI/CD.', technologies:['Mobile','iOS','Android','CI/CD'], url:'https://tradingview.teamtailor.com/jobs/7669723-senior-mobile-qa-engineer' }
-  ]},
+  { type:'teamtailor', host:'tradingview.teamtailor.com', company:'TradingView', industry:'Fintech / trading' },
   { type:'direct', company:'ISX Financial', industry:'Payments', jobs:[
     { title:'Junior QA Engineer', location:'Nicosia, Cyprus', format:'On-site', level:'Junior', description:'Junior software QA role for financial technology products in Nicosia.', technologies:['API','SQL'], url:'https://isx.financial/hubfs/Jobs/Junior%20QA%20Engineer_ISX.pdf?hsLang=en' }
   ]},
@@ -170,6 +169,17 @@ const sources = [
   { type:'greenhouse', token:'coherentsolutions', company:'Coherent Solutions', industry:'Software Development' },
   { type:'smartrecruiters', token:'wise', company:'Wise', industry:'Fintech', titlePattern:mixedEmployerQa },
   { type:'workable', token:'starling-bank', company:'Starling Bank', industry:'Fintech' },
+  // 2026-12-21: opened in a browser, these career pages load their vacancies from these boards after the page renders.
+  { type:'greenhouse', token:'exnessgloballimited', company:'Exness', industry:'Fintech' },
+  { type:'greenhouse', token:'etoroltd', company:'eToro', industry:'Fintech' },
+  { type:'greenhouse', token:'hubspotjobs', company:'HubSpot', industry:'SaaS' },
+  { type:'ashby', token:'checkout.com', company:'Checkout.com', industry:'Payments' },
+  { type:'ashby', token:'eb485598-6bf3-40a5-8560-d70150131305', company:'Skyscanner', industry:'TravelTech' },
+  { type:'teamtailor', host:'careers.sumsub.com', company:'Sumsub', industry:'Identity / fintech' },
+  // Every tester at these employers tests games or software, but their boards give little or no description to prove it.
+  { type:'smartrecruiters', token:'Ubisoft2', company:'Ubisoft', industry:'GameTech', includeAllQuality:true },
+  { type:'eightfold', host:'jobs.amdocs.com', domain:'amdocs.com', company:'Amdocs', industry:'Telecom', includeAllQuality:true },
+  { type:'teamtailor', host:'career.avenga.com', company:'Avenga', industry:'IT služby a IT poradenství', includeAllQuality:true },
 ];
 
 const softwareSignal = /software|web|mobile|api|automation|selenium|playwright|cypress|appium|backend|frontend|application|platform|product|javascript|typescript|python|java/i;
@@ -570,20 +580,7 @@ async function fetchSource(source) {
   }
   if(source.type==='deel') {
     const page=await fetchText(`https://jobs.deel.com/${source.token}`);
-    const postings=[];
-    for(const match of page.text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
-      const script=match[1];
-      if(!/self\.__next_f\.push/.test(script)||!/jobPostings/.test(script)) continue;
-      try {
-        const argument=script.match(/^self\.__next_f\.push\((.*)\)$/s)?.[1];
-        if(!argument) continue;
-        const frame=JSON.parse(argument);
-        if(typeof frame?.[1]!=='string') continue;
-        const payload=JSON.parse(frame[1].replace(/^[^:]+:/,''));
-        if(Array.isArray(payload?.[3]?.jobPostings)) postings.push(...payload[3].jobPostings);
-      } catch {}
-    }
-    return [...new Map(postings.map(j=>[j.id,j])).values()].map(j=>{
+    return deelPostings(page.text).map(j=>{
       const location=(j.job?.jobLocations||[]).map(item=>item.location?.name).filter(Boolean).join(' / ')||'Not specified';
       const details=[
         ...(j.job?.jobDepartments||[]).map(item=>item.department?.name),
@@ -592,6 +589,25 @@ async function fetchSource(source) {
       ].filter(Boolean).join(' · ');
       return toJob(source,{id:`deel-${source.token}-${j.id}`,title:j.title,description:details,location,url:`https://jobs.deel.com/${source.token}/job-details/${j.id}/overview`,publishedAt:j.updatedAt||j.createdAt||null,sourceLabel:'Deel · official ATS'});
     });
+  }
+  if(source.type==='teamtailor') {
+    const feed=await fetchText(`https://${source.host}/jobs.rss`);
+    return teamtailorJobs(feed.text).map(j=>{
+      const job=toJob(source,{id:`teamtailor-${j.url}`,title:j.title,description:j.description,location:j.location||'Not specified',url:j.url,publishedAt:j.publishedAt,sourceLabel:'Teamtailor · official ATS'});
+      return j.remote==='fully'?{...job,format:'Remote'}:j.remote==='hybrid'?{...job,format:'Hybrid'}:job;
+    });
+  }
+  if(source.type==='eightfold') {
+    // Eightfold's public search: 10 positions a page, searched by QA words because the full board is thousands of jobs.
+    const rows=new Map();
+    for(const query of ['qa','test','quality']){
+      for(let start=0;start<300;start+=10){
+        const data=(await fetchJSON(`https://${source.host}/api/pcsx/search?domain=${source.domain}&query=${encodeURIComponent(query)}&start=${start}`)).data||{};
+        for(const j of data.positions||[]) rows.set(j.id,toJob(source,{id:`eightfold-${j.id}`,title:j.name,description:j.department||'',location:(j.locations||[]).join(' / ')||'Not specified',url:`https://${source.host}${j.positionUrl||`/careers/job/${j.id}`}`,publishedAt:j.postedTs?new Date(j.postedTs*1000).toISOString():null,sourceLabel:'Eightfold · official ATS'}));
+        if(start+10>=(data.count||0)) break;
+      }
+    }
+    return [...rows.values()];
   }
   if(source.type==='workday') {
     const rows=[];

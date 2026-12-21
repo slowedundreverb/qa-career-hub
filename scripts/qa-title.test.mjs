@@ -15,7 +15,13 @@ test('QA titles the old filter missed', () => {
     'Softwaretester (m/w/d)', 'Testautomatisierer (m/w/d)', 'Тестировщик']) assert.ok(qaTitle.test(t), t);
 });
 
+// Found on JS career pages the updater could not read: Amdocs, Ubisoft, Avenga.
+test('QA titles on employers\' own career sites', () => {
+  for (const t of ['SW Test Specialist', 'Software Test Specialist', 'QC Tester', 'Integration Tester', 'IT Integration Tester (Digital Euro)', 'Senior Automation Quality Engineering'])
+    assert.ok(qaTitle.test(t), t);
+});
+
 test('not QA: security testing, non-testing automation, page headings, words inside other words, unrelated roles', () => {
-  for (const t of ['Senior Penetration Tester', 'Network Automation Engineer', 'Accounting Automation Engineer', 'GTM Automation Engineer', 'Value-driven quality engineering', 'Quality Engineering', 'Pen Tester', 'Contest Manager', 'Product Manager', 'Software Engineer', 'Attestation Analyst', 'Latest Analyst'])
+  for (const t of ['Senior Penetration Tester', 'Network Automation Engineer', 'Accounting Automation Engineer', 'GTM Automation Engineer', 'Value-driven quality engineering', 'Quality Engineering', 'Pen Tester', 'Contest Manager', 'Product Manager', 'Software Engineer', 'Attestation Analyst', 'Latest Analyst', 'Lab Test Specialist', 'Automation Engineering Lead'])
     assert.ok(!qaTitle.test(t), t);
 });
