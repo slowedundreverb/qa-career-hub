@@ -201,6 +201,8 @@ const regionOf = location => Object.entries(regions).find(([,pattern])=>pattern.
 const countryPatterns = [
   ...priorityCountries.map(({name,pattern})=>[name,pattern]),
   ['United Arab Emirates', /\b(?:united arab emirates|uae|dubai|abu dhabi)\b/i],
+  ['Vietnam', /\b(?:vietnam|viet nam|ho chi minh|hanoi|da nang)\b/i],
+  ['Philippines', /\b(?:philippines|manila|quezon city|cebu|makati|taguig)\b/i],
   ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus)\b/i],
   ['United Kingdom', /\b(?:united kingdom|uk|london|manchester|edinburgh|belfast)\b/i],
   ['Canada', /\b(?:canada|toronto|vancouver|montreal|ottawa|calgary)\b/i],
@@ -256,7 +258,8 @@ const countryOf = location => {
   if(matches.length) return [...new Set(matches)].join(' / ');
   if(/\b(?:europe|emea|european union|eu only)\b/i.test(value)) return 'Europe · multiple countries';
   if(/\b(?:remote|global|worldwide|anywhere)\b/i.test(value)) return 'Worldwide';
-  if(/\b(?:asia|apac|latin america|latam|middle east|africa)\b/i.test(value)) return `${strip(value).slice(0,80)} · multiple countries`;
+  // the job URL is passed along for its country hints, but never shown
+  if(/\b(?:asia|apac|latin america|latam|middle east|africa)\b/i.test(value)) return `${strip(value).replace(/\s*https?:\/\/\S+/g,'').slice(0,80)} · multiple countries`;
   return 'Country not specified';
 };
 const strip = html => String(html||'')
