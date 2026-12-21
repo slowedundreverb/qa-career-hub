@@ -175,6 +175,7 @@ const sources = [
   { type:'greenhouse', token:'hubspotjobs', company:'HubSpot', industry:'SaaS' },
   { type:'ashby', token:'checkout.com', company:'Checkout.com', industry:'Payments' },
   { type:'ashby', token:'eb485598-6bf3-40a5-8560-d70150131305', company:'Skyscanner', industry:'TravelTech' },
+  { type:'ashby', token:'salmon-group', company:'Salmon Group Ltd', industry:'Fintech' },
   { type:'teamtailor', host:'careers.sumsub.com', company:'Sumsub', industry:'Identity / fintech' },
   // Every tester at these employers tests games or software, but their boards give little or no description to prove it.
   { type:'smartrecruiters', token:'Ubisoft2', company:'Ubisoft', industry:'GameTech', includeAllQuality:true },
