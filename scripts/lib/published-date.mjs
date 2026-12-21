@@ -7,3 +7,9 @@ export function publishedDate(value,now=Date.now()) {
   const time=Date.parse(compact?`${compact[1]}-${compact[2]}-${compact[3]}T${compact[4]}:${compact[5]}:${compact[6]}Z`:value);
   return Number.isFinite(time)?new Date(time).toISOString():null;
 }
+
+// An undated role cannot be shown to still be open.
+export const postedWithin = (value, days, now = Date.now()) => {
+  const iso = publishedDate(value, now);
+  return Boolean(iso) && now - Date.parse(iso) <= days * 864e5;
+};
