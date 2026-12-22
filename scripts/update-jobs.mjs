@@ -6,7 +6,7 @@ import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
 import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
-import { deelPostings, teamtailorJobs } from './lib/ats-feeds.mjs';
+import { deelPostings, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
@@ -644,7 +644,7 @@ async function fetchSource(source) {
         for(const j of data.jobPostings||[]){
           const location=strip(j.locationsText||j.location||source.location||'Not specified');
           const description=strip(`${j.bulletFields?.join(' ')||''} ${j.timeType||''}`);
-          const url=normalizeUrl(j.externalPath,`https://${source.host}`);
+          const url=workdayJobUrl(source,j.externalPath);
           if(url) rows.push(toJob(source,{id:`workday-${source.tenant}-${j.externalPath}`,title:j.title,description,location,url,publishedAt:j.postedOn||null,sourceLabel:'Workday · official ATS'}));
         }
         offset+=20;

@@ -48,3 +48,6 @@ export function teamtailorJobs(rss) {
     };
   });
 }
+
+// Workday's API gives "/job/…" paths; the public page lives under the career site's name.
+export const workdayJobUrl = ({ host, site }, path) => path ? `https://${host}/${site}${path}` : null;

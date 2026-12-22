@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deelPostings, teamtailorJobs } from './lib/ats-feeds.mjs';
+import { deelPostings, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 
 const push = text => `<script>self.__next_f.push(${JSON.stringify([1, text])})</script>`;
 
@@ -40,4 +40,9 @@ test('Teamtailor feed items become jobs with decoded titles, every location and 
       publishedAt: '2026-12-21T13:33:15.000Z', location: 'Córdoba, Argentina / Beograd, Serbia', remote: 'hybrid' },
     { title: 'Office Manager', description: '', url: 'https://career.avenga.com/jobs/2-office', publishedAt: null, location: '', remote: '' }
   ]);
+});
+
+test("a Workday vacancy link carries the career site's name, without it Workday answers 404", () => {
+  assert.equal(workdayJobUrl({ host: 'tsys.wd1.myworkdayjobs.com', site: 'TSYS' }, '/job/ISTANBUL--TRKIYE/QA-Engineer_R0075897'), 'https://tsys.wd1.myworkdayjobs.com/TSYS/job/ISTANBUL--TRKIYE/QA-Engineer_R0075897');
+  assert.equal(workdayJobUrl({ host: 'tsys.wd1.myworkdayjobs.com', site: 'TSYS' }, undefined), null);
 });
