@@ -1,3 +1,5 @@
+import { nameWords } from './career-urls.mjs';
+
 // Vacancies read from the ergodotisi job board carry ids that start with "ergodotisi-".
 const fromBoard = j => j.id.startsWith('ergodotisi-');
 const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
@@ -17,4 +19,17 @@ export function mergeBoardJobs(all) {
     const board = !fromBoard(j) && boardByKey.get(vacancyKey(j));
     return board && !j.salary && board.salary ? { ...j, salary: board.salary } : j;
   });
+}
+
+// A vacancy link is one card: two tracked companies sharing a board (a group and its subsidiary) would show it twice.
+// The card goes to the company named in the link, else to the first one seen.
+export function uniqueVacancies(jobs) {
+  const cards = new Map();
+  const named = j => nameWords(j.company).some(word => String(j.url).toLowerCase().includes(word));
+  for (const j of jobs) {
+    const key = (j.url || `${j.company}|${j.title}|${j.location}`).toLowerCase();
+    const seen = cards.get(key);
+    if (!seen || (j.url && named(j) && !named(seen))) cards.set(key, j);
+  }
+  return [...cards.values()];
 }

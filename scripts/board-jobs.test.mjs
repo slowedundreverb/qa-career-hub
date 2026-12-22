@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
+import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 
 const salary = { min: 52100, max: 66100, currency: 'EUR', period: 'year' };
 const own = { id: 'career-https-libertex-com', company: 'Libertex Europe', title: 'System Quality Assurance Tester', url: 'https://libertex.com/', salary: null };
@@ -26,4 +26,20 @@ test('a failed source keeps only its own cards from yesterday', () => {
   assert.deepEqual(cachedJobs({ type: 'ergodotisi', company: 'ergodotisi.com' }, previous), [board, boardCopy]);
   // An employer's failed page must not bring back the board's copy of its ad.
   assert.deepEqual(cachedJobs({ type: 'career', company: 'libertex europe' }, previous), [ownCard]);
+});
+
+test('one vacancy link stays one card, even when two tracked companies share the board', () => {
+  const job = (company, url, title = 'QA Engineer') => ({ company, url, title, location: 'Riga' });
+  const cards = uniqueVacancies([
+    job('SEB Lietuvoje', 'https://jobs.lever.co/seb/1'),
+    job('SEB Latvija', 'https://jobs.lever.co/seb/1'),
+    job('SEB Latvija', 'https://jobs.lever.co/seb/2'),
+    job('Acme', undefined, 'QA Lead'),
+    job('Acme', undefined, 'QA Engineer')
+  ]);
+  assert.deepEqual(cards.map(j => [j.company, j.url ?? j.title]), [['SEB Lietuvoje', 'https://jobs.lever.co/seb/1'], ['SEB Latvija', 'https://jobs.lever.co/seb/2'], ['Acme', 'QA Lead'], ['Acme', 'QA Engineer']]);
+  // An old name or acquired brand whose career link points at the parent's board gives the card to the company named in the link.
+  const gev = 'https://gevernova.wd5.myworkdayjobs.com/job/Bucharest/QA_R1';
+  assert.deepEqual(uniqueVacancies([job('GE Vernova', gev), job('Alstom Grid', gev)]).map(j => j.company), ['GE Vernova']);
+  assert.deepEqual(uniqueVacancies([job('Protection Game', 'https://job-boards.greenhouse.io/veeamsoftware/jobs/1'), job('Veeam Software', 'https://job-boards.greenhouse.io/veeamsoftware/jobs/1')]).map(j => j.company), ['Veeam Software']);
 });

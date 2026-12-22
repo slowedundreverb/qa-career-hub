@@ -3,11 +3,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
-import { cachedJobs, mergeBoardJobs } from './lib/board-jobs.mjs';
+import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
-import { editorialPath } from './lib/career-urls.mjs';
+import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, teamtailorJobs } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
+import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
 import { priorityCountries, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
@@ -526,6 +527,24 @@ async function mapWithConcurrency(items,limit,worker) {
   return results;
 }
 
+// Workday answers 429 to bursts from one address across all its tenants.
+const workdayTurn=paced(1000);
+const configuredBoards=new Set(sources.filter(source=>source.token||source.host).map(boardId));
+
+// A career page that links or embeds its own public board is read through the board's API, not scraped.
+async function boardJobs(pages,source) {
+  const board=ownBoard(jobBoardsIn(pages.join('\n')).filter(found=>!configuredBoards.has(boardId(found))),{company:source.company,url:source.url});
+  if(!board) return null;
+  try {
+    const rows=await fetchSource({...source,...board});
+    return rows.length?rows:null;
+  } catch(error) {
+    // A wrong or closed board falls back to the page; a busy one fails the source, so yesterday's cards are kept.
+    if(error.retryable===false||error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
 async function fetchSource(source) {
   if(source.type==='direct') {
     const rows=[];
@@ -619,6 +638,7 @@ async function fetchSource(source) {
       let offset=0; let total=0;
       do {
         const endpoint=`https://${source.host}/wday/cxs/${source.tenant}/${source.site}/jobs`;
+        await workdayTurn();
         const {text}=await fetchText(endpoint,{method:'POST',headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify({appliedFacets:{},limit:20,offset,searchText:query})});
         const data=JSON.parse(text); total=Number(data.total)||0;
         for(const j of data.jobPostings||[]){
@@ -668,14 +688,16 @@ async function fetchSource(source) {
       .filter(anchor=>normalizeUrl(anchor.url,first.url)!==first.url)
       .filter((anchor,index,list)=>list.findIndex(item=>item.url===anchor.url)===index)
       .slice(0,3);
+    const pages=[first.text];
     for(const candidate of candidates){
       try {
         const page=await fetchText(candidate.url,{timeout:15000});
+        pages.push(page.text);
         rows.push(...discoveredJobs(page.text,page.url,source));
       } catch {}
     }
     rows=[...new Map(rows.map(row=>[row.url,row])).values()];
-    const verified=await verifyDiscoveredJobs(rows,source);
+    const verified=await boardJobs(pages,source)||await verifyDiscoveredJobs(rows,source);
     if(source.evidence?.title&&source.evidence?.url&&!verified.some(job=>job.title.toLowerCase()===source.evidence.title.toLowerCase())) {
       verified.push(toJob(source,{
         id:`linkedin-evidence-${source.company}-${source.evidence.url}`,
@@ -759,7 +781,7 @@ export async function collectJobs({checkCompanies=false}={}) {
     catch(error){report.errors.push(`LinkedIn adapter: ${error.message}`);}
   }
 
-  let jobs=[...new Map(mergeBoardJobs(all).map(j=>[`${j.company}|${j.url||`${j.title}|${j.location}`}`.toLowerCase(),j])).values()]
+  let jobs=uniqueVacancies(mergeBoardJobs(all))
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
     .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(!job.id.startsWith('linkedin-evidence-')||postedWithin(job.publishedAt,30))) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
