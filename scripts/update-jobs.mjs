@@ -6,7 +6,7 @@ import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
 import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
-import { deelPostings, phenomJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
+import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
@@ -119,7 +119,7 @@ const sources = [
   { type:'greenhouse', token:'fxpro', company:'FxPro', industry:'Fintech' }, // moved from BambooHR, which kept 2 stale openings
   { type:'workday', host:'browserstack.wd3.myworkdayjobs.com', tenant:'browserstack', site:'External', company:'BrowserStack', industry:'Testing' },
   { type:'workday', host:'ncratleos.wd1.myworkdayjobs.com', tenant:'ncratleos', site:'ext_non_usalteos', company:'NCR Atleos', industry:'Fintech' },
-  { type:'phenom', url:'https://careers.mastercard.com/us/en', company:'Mastercard', industry:'Payments' },
+  { type:'sitemap', url:'https://careers.mastercard.com/us/en/sitemap.xml', company:'Mastercard', industry:'Payments' },
   { type:'workday', host:'visa.wd5.myworkdayjobs.com', tenant:'visa', site:'Visa', company:'Visa', industry:'Payments' },
   { type:'workday', host:'worldpay.wd5.myworkdayjobs.com', tenant:'worldpay', site:'Worldpay_External_Careers_Site', company:'Worldpay', industry:'Payments' },
   { type:'workday', host:'tsys.wd1.myworkdayjobs.com', tenant:'tsys', site:'TSYS', company:'Global Payments', industry:'Payments' },
@@ -342,7 +342,6 @@ export async function fetchText(url,{method='GET',headers={},body,timeout=18000,
   throw lastError;
 }
 
-const titleSignal=/\b(?:qa|quality assurance|quality engineer|quality engineering|software test(?:er|ing)?|test engineer|test automation|automation test|sdet)\b/i;
 const listingSignal=/\b(?:jobs?|vacanc(?:y|ies)|positions?|open roles?|openings?|opportunities|careers?)\b/i;
 const ctaSignal=/\b(?:view|see|explore|find|search|browse|show|all|open|current|available|join)\b/i;
 
@@ -420,7 +419,7 @@ function jsonLdJobs(html,source,pageUrl) {
         }
         const location=locations.filter(Boolean).join(' / ')||item.jobLocationType||source.location||'Not specified';
         const url=normalizeUrl(item.url||item.sameAs||pageUrl,pageUrl);
-        if(titleSignal.test(title)&&url) rows.push(toJob(source,{id:`jsonld-${url}`,title,description,location,url,publishedAt:item.datePosted||null,sourceLabel:'Official career page · structured listing',salary:salaryFromJsonLd(item.baseSalary)||undefined}));
+        if(qa.test(title)&&url) rows.push(toJob(source,{id:`jsonld-${url}`,title,description,location,url,publishedAt:item.datePosted||null,sourceLabel:'Official career page · structured listing',salary:salaryFromJsonLd(item.baseSalary)||undefined}));
       }
     } catch {}
   }
@@ -439,15 +438,15 @@ function discoveredJobs(html,pageUrl,source) {
     if(/(?:twitter|x|facebook|linkedin|whatsapp|wechat)\.com$/i.test(new URL(anchor.url).hostname.replace(/^www\./,''))) continue;
     if(!isConcreteJobUrl(anchor.url,pageUrl)) continue;
     let title=anchor.text;
-    if(!titleSignal.test(title)) title=headingBefore(html,anchor.index);
-    if(!titleSignal.test(title)) continue;
+    if(!qa.test(title)) title=headingBefore(html,anchor.index);
+    if(!qa.test(title)) continue;
     const nearby=strip(html.slice(Math.max(0,anchor.index-1500),Math.min(html.length,anchor.index+2500)));
     rows.push(toJob(source,{id:`career-${anchor.url}`,title,description:nearby,location:source.location||'Not specified',url:anchor.url,salary:null}));
   }
   return [...new Map(rows.map(row=>[row.url,row])).values()];
 }
 
-function pageJobTitle(html) {
+export function pageJobTitle(html) {
   const jsonTitles=[];
   for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
     try {
@@ -465,7 +464,7 @@ function pageJobTitle(html) {
   const h1=strip(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
   const og=strip(html.match(/<meta\b[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["']([^"']+)["']/i)?.[1]||'');
   const title=strip(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').split(/\s+[|–—-]\s+/)[0];
-  return [...jsonTitles,h1,og,title].find(value=>titleSignal.test(value))||'';
+  return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||'';
 }
 
 async function verifyDiscoveredJobs(rows,source) {
@@ -634,19 +633,9 @@ async function fetchSource(source) {
     }
     return [...rows.values()];
   }
-  if(source.type==='phenom') {
-    const rows=[]; const turn=paced(1000);
-    for(const query of ['qa','quality','test']){
-      let from=0; let total=0;
-      do {
-        await turn();
-        const page=await fetchText(`${source.url}/search-results?keywords=${query}&from=${from}&s=1`);
-        const found=phenomJobs(page.text); total=found.total;
-        for(const j of found.jobs) rows.push(toJob(source,{...j,id:`phenom-${j.url}`,sourceLabel:'Phenom · official career site'}));
-        from+=10;
-      } while(from<total&&from<200);
-    }
-    return [...new Map(rows.map(row=>[row.url,row])).values()];
+  if(source.type==='sitemap') {
+    const {text}=await fetchText(source.url);
+    return verifyDiscoveredJobs(sitemapJobs(text).filter(j=>qa.test(j.title)).map(j=>toJob(source,{...j,id:`sitemap-${j.url}`})),source);
   }
   if(source.type==='workday') {
     const rows=[];
@@ -674,7 +663,7 @@ async function fetchSource(source) {
     for(const match of page.text.matchAll(/<a\b[^>]*href=(?:"([^"]*onlinebewerbung_detail[^\"]*)"|'([^']*onlinebewerbung_detail[^']*)')[^>]*>([\s\S]*?)<\/a>/gi)) {
       const body=match[3];
       const title=strip(body.match(/<div\b[^>]*class=(?:"[^"]*tablecol1[^"]*"|'[^']*tablecol1[^']*')[^>]*>([\s\S]*?)<\/div>/i)?.[1]||'');
-      if(!titleSignal.test(title)) continue;
+      if(!qa.test(title)) continue;
       const location=strip(body.match(/<div\b[^>]*class=(?:"[^"]*tablecol3[^"]*"|'[^']*tablecol3[^']*')[^>]*>([\s\S]*?)<\/div>/i)?.[1]||source.location||'Austria');
       const url=normalizeUrl(match[1]||match[2],page.url);
       if(url) rows.push(toJob(source,{id:`pke-${url}`,title,description:`${title} — official PKE vacancy.`,location,url,sourceLabel:'Official PKE career portal'}));

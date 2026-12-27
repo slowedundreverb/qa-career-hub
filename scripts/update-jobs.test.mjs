@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { fetchText } from './update-jobs.mjs';
+import { fetchText, pageJobTitle } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -20,4 +20,11 @@ test('a bot check is a refusal: no second request, a reason in the log, yesterda
 
 test('a plain 429 is still tried once more', async () => {
   assert.equal((await requestsFor({})).requests, 2);
+});
+
+test('a vacancy page is recognised by the same QA titles the site shows', () => {
+  for (const title of ['Lead Software Engineer in Test', 'AQA Engineer (Backend) Middle+', 'Test Lead', 'Manual Tester I']) {
+    assert.equal(pageJobTitle(`<script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', title })}</script><title>Careers</title>`), title);
+  }
+  assert.equal(pageJobTitle('<h1>Quality engineering</h1><title>Our teams</title>'), '');
 });
