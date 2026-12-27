@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deelPostings, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
+import { deelPostings, phenomJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 
 const push = text => `<script>self.__next_f.push(${JSON.stringify([1, text])})</script>`;
 
@@ -45,4 +45,17 @@ test('Teamtailor feed items become jobs with decoded titles, every location and 
 test("a Workday vacancy link carries the career site's name, without it Workday answers 404", () => {
   assert.equal(workdayJobUrl({ host: 'tsys.wd1.myworkdayjobs.com', site: 'TSYS' }, '/job/ISTANBUL--TRKIYE/QA-Engineer_R0075897'), 'https://tsys.wd1.myworkdayjobs.com/TSYS/job/ISTANBUL--TRKIYE/QA-Engineer_R0075897');
   assert.equal(workdayJobUrl({ host: 'tsys.wd1.myworkdayjobs.com', site: 'TSYS' }, undefined), null);
+});
+
+test('a Phenom career site gives its jobs with city, country, date and the vacancy page instead of the application form', () => {
+  const data = { status: 200, hits: 10, totalHits: 67, data: { jobs: [{ title: 'Lead Software Engineer in Test', descriptionTeaser: 'Java } automation', city: 'Warsaw', country: 'Poland', location: 'Warsaw, Poland, 02-738', postedDate: '2026-12-08T00:00:00.000+0000', applyUrl: 'https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/Warsaw-Poland/Lead-Software-Engineer_R-294065/apply' }] } };
+  const html = `<script>phApp.ddo = {"siteConfig":{"a":"b"},"eagerLoadRefineSearch":${JSON.stringify(data)},"x":1}; phApp.y = {};</script>`;
+  assert.deepEqual(phenomJobs(html), { total: 67, jobs: [{
+    title: 'Lead Software Engineer in Test', description: 'Java } automation', location: 'Warsaw, Poland', publishedAt: '2026-12-08T00:00:00.000+0000',
+    url: 'https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/Warsaw-Poland/Lead-Software-Engineer_R-294065'
+  }] });
+});
+
+test('a page that is not a Phenom job list is an error, not an empty company', () => {
+  assert.throws(() => phenomJobs('<html>Just a moment...</html>'), /job list/);
 });

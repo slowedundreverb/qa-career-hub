@@ -6,7 +6,7 @@ import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
 import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
-import { deelPostings, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
+import { deelPostings, phenomJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
@@ -119,7 +119,7 @@ const sources = [
   { type:'greenhouse', token:'fxpro', company:'FxPro', industry:'Fintech' }, // moved from BambooHR, which kept 2 stale openings
   { type:'workday', host:'browserstack.wd3.myworkdayjobs.com', tenant:'browserstack', site:'External', company:'BrowserStack', industry:'Testing' },
   { type:'workday', host:'ncratleos.wd1.myworkdayjobs.com', tenant:'ncratleos', site:'ext_non_usalteos', company:'NCR Atleos', industry:'Fintech' },
-  { type:'workday', host:'mastercard.wd1.myworkdayjobs.com', tenant:'mastercard', site:'CorporateCareers', company:'Mastercard', industry:'Payments' },
+  { type:'phenom', url:'https://careers.mastercard.com/us/en', company:'Mastercard', industry:'Payments' },
   { type:'workday', host:'visa.wd5.myworkdayjobs.com', tenant:'visa', site:'Visa', company:'Visa', industry:'Payments' },
   { type:'workday', host:'worldpay.wd5.myworkdayjobs.com', tenant:'worldpay', site:'Worldpay_External_Careers_Site', company:'Worldpay', industry:'Payments' },
   { type:'workday', host:'tsys.wd1.myworkdayjobs.com', tenant:'tsys', site:'TSYS', company:'Global Payments', industry:'Payments' },
@@ -303,7 +303,7 @@ async function fetchJSON(url, headers={}) {
   throw lastError;
 }
 
-async function fetchText(url,{method='GET',headers={},body,timeout=18000,retries=1}={}) {
+export async function fetchText(url,{method='GET',headers={},body,timeout=18000,retries=1}={}) {
   let lastError;
   for(let attempt=0;attempt<=retries;attempt++){
     try {
@@ -318,6 +318,8 @@ async function fetchText(url,{method='GET',headers={},body,timeout=18000,retries
         },
         signal:AbortSignal.timeout(timeout)
       });
+      // Cloudflare's bot check is a refusal, not a busy server: asking again at once only adds load.
+      if(response.headers.get('cf-mitigated')) { lastError=new Error(`${response.status} bot check`); break; }
       if(!response.ok) {
         const error=new Error(`${response.status} ${response.statusText}`);
         if(![429,500,502,503,504].includes(response.status)) { error.retryable=false; throw error; }
@@ -527,7 +529,7 @@ async function mapWithConcurrency(items,limit,worker) {
   return results;
 }
 
-// Workday answers 429 to bursts from one address across all its tenants.
+// All Workday tenants share one host, so they share one queue. Its 429 is a Cloudflare bot check that hits about half the tenants a day, whatever the pace.
 const workdayTurn=paced(1000);
 const configuredBoards=new Set(sources.filter(source=>source.token||source.host).map(boardId));
 
@@ -631,6 +633,20 @@ async function fetchSource(source) {
       }
     }
     return [...rows.values()];
+  }
+  if(source.type==='phenom') {
+    const rows=[]; const turn=paced(1000);
+    for(const query of ['qa','quality','test']){
+      let from=0; let total=0;
+      do {
+        await turn();
+        const page=await fetchText(`${source.url}/search-results?keywords=${query}&from=${from}&s=1`);
+        const found=phenomJobs(page.text); total=found.total;
+        for(const j of found.jobs) rows.push(toJob(source,{...j,id:`phenom-${j.url}`,sourceLabel:'Phenom · official career site'}));
+        from+=10;
+      } while(from<total&&from<200);
+    }
+    return [...new Map(rows.map(row=>[row.url,row])).values()];
   }
   if(source.type==='workday') {
     const rows=[];

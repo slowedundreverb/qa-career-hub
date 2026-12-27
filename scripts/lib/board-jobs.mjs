@@ -1,14 +1,15 @@
 import { nameWords } from './career-urls.mjs';
+import { postedWithin } from './published-date.mjs';
 
 // Vacancies read from the ergodotisi job board carry ids that start with "ergodotisi-".
 const fromBoard = j => j.id.startsWith('ergodotisi-');
 const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
 
 // Yesterday's cards kept when a source fails: the board's cards carry their employers' names, so they are found by id;
-// an employer's failed page never brings back the board's copy of its ad.
-export const cachedJobs = (source, previous) => source.type === 'ergodotisi'
-  ? previous.filter(fromBoard)
-  : previous.filter(j => !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase());
+// an employer's failed page never brings back the board's copy of its ad. A source silent for 30 days loses its cards.
+export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 30, now) && (source.type === 'ergodotisi'
+  ? fromBoard(j)
+  : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase()));
 
 // A vacancy on both the employer's own page and ergodotisi stays once, as the employer's, with the board's salary when it states none.
 // shortcut: that salary is then counted twice in the estimates (vacancy + ergodotisi collectors); rare, revisit if such pairs grow.

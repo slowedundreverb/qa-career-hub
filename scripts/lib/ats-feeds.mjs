@@ -1,4 +1,4 @@
-// Parsers for job boards that publish no JSON API: Deel's Next.js page and Teamtailor's RSS feed.
+// Parsers for job boards that publish no JSON API: Deel's Next.js page, Teamtailor's RSS feed and Phenom's search page.
 
 // The JSON array or object that starts at text[start], skipping brackets inside strings.
 function jsonAt(text, start) {
@@ -51,3 +51,21 @@ export function teamtailorJobs(rss) {
 
 // Workday's API gives "/job/…" paths; the public page lives under the career site's name.
 export const workdayJobUrl = ({ host, site }, path) => path ? `https://${host}/${site}${path}` : null;
+
+// Phenom career sites render one page of the search inside the HTML; applyUrl is the form, the vacancy page is its parent.
+export function phenomJobs(html) {
+  const key = '"eagerLoadRefineSearch":';
+  const at = html.indexOf(key);
+  if (at < 0) throw new Error('No Phenom job list on the page');
+  const { totalHits, data } = JSON.parse(jsonAt(html, at + key.length));
+  return {
+    total: totalHits,
+    jobs: data.jobs.map(j => ({
+      title: j.title,
+      description: j.descriptionTeaser,
+      location: [j.city, j.country].filter(Boolean).join(', ') || j.location,
+      publishedAt: j.postedDate,
+      url: j.applyUrl.replace(/\/apply\/?$/, '')
+    }))
+  };
+}

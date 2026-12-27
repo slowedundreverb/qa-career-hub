@@ -18,14 +18,21 @@ test('the employer\'s own salary wins and board-only vacancies stay', () => {
 });
 
 test('a failed source keeps only its own cards from yesterday', () => {
-  const board = { id: 'ergodotisi-a', company: 'KairosTek', title: 'QA Analyst' };
-  const boardCopy = { id: 'ergodotisi-b', company: 'Libertex Europe', title: 'System Quality Assurance Tester' };
-  const ownCard = { id: 'career-libertex', company: 'Libertex Europe', title: 'QA Engineer' };
+  const lastChecked = new Date().toISOString();
+  const board = { id: 'ergodotisi-a', company: 'KairosTek', title: 'QA Analyst', lastChecked };
+  const boardCopy = { id: 'ergodotisi-b', company: 'Libertex Europe', title: 'System Quality Assurance Tester', lastChecked };
+  const ownCard = { id: 'career-libertex', company: 'Libertex Europe', title: 'QA Engineer', lastChecked };
   const previous = [board, boardCopy, ownCard];
   // The board's cards carry the employers' names, not "ergodotisi.com".
   assert.deepEqual(cachedJobs({ type: 'ergodotisi', company: 'ergodotisi.com' }, previous), [board, boardCopy]);
   // An employer's failed page must not bring back the board's copy of its ad.
   assert.deepEqual(cachedJobs({ type: 'career', company: 'libertex europe' }, previous), [ownCard]);
+});
+
+test('a card nobody could confirm for 30 days is dropped, not kept forever', () => {
+  const card = (id, lastChecked) => ({ id, company: 'Global Payments', title: 'QA Engineer', lastChecked });
+  const previous = [card('confirmed', '2026-12-26T12:00:00.000Z'), card('silent', '2026-11-15T12:00:00.000Z'), card('undated')];
+  assert.deepEqual(cachedJobs({ type: 'workday', company: 'Global Payments' }, previous, Date.parse('2026-12-28T00:00:00Z')).map(j => j.id), ['confirmed']);
 });
 
 test('one vacancy link stays one card, even when two tracked companies share the board', () => {
