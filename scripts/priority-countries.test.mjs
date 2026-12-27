@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { priorityCountries, isPriorityCountry, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
+import { priorityCountries, isPriorityCountry, excludedCountries, isExcludedCountry, linksToExcluded } from '../src/priority-countries.js';
 
 const countryOf = location => priorityCountries.find(({ pattern }) => pattern.test(location))?.name;
 
@@ -28,4 +28,11 @@ test('only vacancies limited to excluded countries are dropped', () => {
   assert.ok(!isExcludedCountry('United States / India'));
   assert.ok(!isExcludedCountry('Worldwide'));
   assert.ok(!isExcludedCountry(''));
+});
+
+test('a link to an Indian vacancy beats the company\'s home city shown instead of a location', () => {
+  assert.ok(linksToExcluded('https://careers.quality-ai.com/job/Bangalore-Python-Test-Analyst-560045/62648344/', 'London, England, United Kingdom'));
+  assert.ok(linksToExcluded('https://in.indeed.com/viewjob?jk=1', 'Remote, Global'));
+  assert.ok(!linksToExcluded('https://jobs.example.com/job/Warsaw/qa', 'Warsaw, Poland'));
+  assert.ok(!linksToExcluded('https://jobs.example.com/pune/qa', 'London / Pune, India')); // India is one of the stated places: the country rule decides
 });

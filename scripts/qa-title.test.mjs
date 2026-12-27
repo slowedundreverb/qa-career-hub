@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { qaTitle, factoryQuality } from './lib/qa-title.mjs';
+import { qaTitle, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 
 test('QA titles the old filter already took', () => {
   for (const t of ['QA Engineer', 'Senior Quality Assurance Engineer', 'Test Engineer', 'Software Tester', 'SDET', 'Test Automation Engineer', 'Quality Analyst'])
@@ -39,4 +39,9 @@ test('software QA in factory, vehicle, pharma or defence settings stays', () => 
     'Senior Engineer QA, Video Post Production', 'QA Automation Engineer, Virtual Power Plant', 'Test Automation Engineer - Pharmaceuticals', '[Sign-on Bonus] Senior QA/QC Engineer (AI Agentic)',
     'QA Manual Engineer - Pharma Industry', 'Senior QA Engineer for a Defence Program', 'Senior Software Test Engineer - Industrial IoT & Edge Solutions', 'QA Engineer', 'Senior Quality Engineer'])
     assert.ok(!factoryQuality(t), t);
+});
+
+test('a page listing many vacancies is not a vacancy', () => {
+  for (const t of ['Test Engineer jobs in The Netherlands and Belgium', 'QA Engineer Jobs', 'Latest QA & SDET Automation Jobs']) assert.ok(listingTitle.test(t), t);
+  for (const t of ['QA Engineer', 'Test Lead (Job Platform)']) assert.ok(!listingTitle.test(t), t);
 });

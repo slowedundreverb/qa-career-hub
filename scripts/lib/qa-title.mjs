@@ -7,3 +7,6 @@ export const qaTitle = /\b(qa|aqa|quality assurance|quality engineer|quality eng
 const factoryWord = /\b(supplier|manufacturing|production|plant|factory|hardware|electrical|electromechanical|mechanical|mechanics|welding|construction|aerospace|automotive|vehicle|pharma\w*|gmp|csv|cleaning validation|food|chemical|materials|pcba|cca|lidar|iso 9001|qa\/qc|qc\/qa|commissioning|mait|labview|industrial|propulsion|oem|process quality|electronics|server-hardware|medical device|building services|renewable)\b/i;
 const softwareWord = /\b(software|softwaretester|automotive-software|apps?|applications?|web|mobile|api|infotainment|platform|plateforme|video|game|digital|cloud|saas|frontend|backend|firmware|qa automation|test automation|ai|agentic|manual)\b/i;
 export const factoryQuality = title => factoryWord.test(title) && !softwareWord.test(title);
+
+// "QA Engineer jobs in Belgium" is a search page of a job board, not a vacancy.
+export const listingTitle = /\bjobs\b/i;

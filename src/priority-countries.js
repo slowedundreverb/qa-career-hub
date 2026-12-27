@@ -11,7 +11,7 @@ export const priorityCountries = [
 
 // Countries the user will never work in: their vacancies are dropped and their LinkedIn cards skipped.
 export const excludedCountries = [
-  { name: 'India', pattern: /\b(?:india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|noida|gurugram|gurgaon|new delhi|kolkata)\b/i }
+  { name: 'India', pattern: /\b(?:india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|noida|gurugram|gurgaon|new delhi|kolkata|in\.indeed\.com)\b/i }
 ];
 
 // Site country fields look like "Cyprus" or "Cyprus / Greece".
@@ -22,3 +22,5 @@ export const isExcludedCountry = country => {
   const list = String(country || '').split(' / ').filter(Boolean);
   return list.length > 0 && list.every(name => excludedCountries.some(excluded => excluded.name === name));
 };
+// When a page gives no location the card shows the company's home city; an excluded place in the link is then the real one.
+export const linksToExcluded = (url, location) => excludedCountries.some(({ pattern }) => pattern.test(url) && !pattern.test(location));

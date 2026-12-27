@@ -23,12 +23,13 @@ export function mergeBoardJobs(all) {
 }
 
 // A vacancy link is one card: two tracked companies sharing a board (a group and its subsidiary) would show it twice.
-// The card goes to the company named in the link, else to the first one seen.
+// The card goes to the company named in the link, else to the first one seen. A language folder (/en/, /en-us/) makes no new vacancy.
+const languageFolder = /^(https?:\/\/[^/]+)\/[a-z]{2}(?:[-_][a-z]{2})?(?=\/)/;
 export function uniqueVacancies(jobs) {
   const cards = new Map();
   const named = j => nameWords(j.company).some(word => String(j.url).toLowerCase().includes(word));
   for (const j of jobs) {
-    const key = (j.url || `${j.company}|${j.title}|${j.location}`).toLowerCase();
+    const key = (j.url || `${j.company}|${j.title}|${j.location}`).toLowerCase().replace(languageFolder, '$1');
     const seen = cards.get(key);
     if (!seen || (j.url && named(j) && !named(seen))) cards.set(key, j);
   }

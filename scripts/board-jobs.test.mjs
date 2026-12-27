@@ -50,3 +50,10 @@ test('one vacancy link stays one card, even when two tracked companies share the
   assert.deepEqual(uniqueVacancies([job('GE Vernova', gev), job('Alstom Grid', gev)]).map(j => j.company), ['GE Vernova']);
   assert.deepEqual(uniqueVacancies([job('Protection Game', 'https://job-boards.greenhouse.io/veeamsoftware/jobs/1'), job('Veeam Software', 'https://job-boards.greenhouse.io/veeamsoftware/jobs/1')]).map(j => j.company), ['Veeam Software']);
 });
+
+test('one vacancy on every language version of a site stays one card', () => {
+  const job = url => ({ company: 'TGW Logistics', title: 'System Test Manager', location: 'Germany', url });
+  const cards = urls => uniqueVacancies(urls.map(job)).map(j => j.url);
+  assert.deepEqual(cards(['https://www.tgw-group.com/en/jobs/1195/', 'https://www.tgw-group.com/uk/jobs/1195/', 'https://www.tgw-group.com/en-us/jobs/1195/', 'https://www.tgw-group.com/en/jobs/1196/']), ['https://www.tgw-group.com/en/jobs/1195/', 'https://www.tgw-group.com/en/jobs/1196/']);
+  assert.deepEqual(cards(['https://bloom.dk/jobs/qa-423/', 'https://bloom.dk/en/jobs/qa-423/']), ['https://bloom.dk/jobs/qa-423/']);
+});

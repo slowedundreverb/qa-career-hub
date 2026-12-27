@@ -4,14 +4,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
-import { qaTitle as qa, factoryQuality } from './lib/qa-title.mjs';
+import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
-import { priorityCountries, excludedCountries, isExcludedCountry } from '../src/priority-countries.js';
+import { priorityCountries, excludedCountries, isExcludedCountry, linksToExcluded } from '../src/priority-countries.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const root = resolve(dirname(scriptPath), '..');
@@ -788,7 +788,7 @@ export async function collectJobs({checkCompanies=false}={}) {
 
   let jobs=uniqueVacancies(mergeBoardJobs(all))
     .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
-    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(!job.id.startsWith('linkedin-evidence-')||postedWithin(job.publishedAt,30))) // also checks cached copies and LinkedIn evidence, which skip the source filter
+    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&!listingTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(job.id.startsWith('linkedin-evidence-')?postedWithin(job.publishedAt,30):!linksToExcluded(job.url,job.location))) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
