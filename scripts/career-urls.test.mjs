@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editorialPath, jobBoardsIn, ownBoard } from './lib/career-urls.mjs';
+import { companyBoard, editorialPath, jobBoardsIn, ownBoard } from './lib/career-urls.mjs';
 
 // Career pages link employee stories and news from their jobs sections; a story titled "The art of test automation" is not a vacancy.
 test('stories, blogs and news are not vacancies', () => {
@@ -96,4 +96,14 @@ test('a company word matches whole words of a board name, not letters inside ano
 test('prose punctuation and Lever asset paths are not board names', () => {
   assert.deepEqual(jobBoardsIn('See jobs.ashbyhq.com/acme. Thanks'), [{ type: 'ashby', token: 'acme' }]);
   assert.deepEqual(jobBoardsIn('<link href="https://jobs.lever.co/static/css/x.css">'), []);
+});
+
+test('a company whose pages name no board is read from the board its LinkedIn role links to', () => {
+  const owner = { company: 'Wargaming', url: 'https://wargaming.com/en/news/Early-Career-Opportunities-at-Wargaming/' };
+  const role = 'https://job-boards.greenhouse.io/wargamingen/jobs/8125555';
+  assert.equal(companyBoard(['<a href="/en/careers/">Careers</a>', role], owner)?.token, 'wargamingen');
+  // The company's own page wins over an older LinkedIn link, and a board read elsewhere is not read twice.
+  assert.equal(companyBoard(['<a href="https://jobs.lever.co/wargaming/1">Jobs</a>', role], owner)?.type, 'lever');
+  assert.equal(companyBoard(['', role], owner, () => true), null);
+  assert.equal(companyBoard(['', ''], owner), null);
 });

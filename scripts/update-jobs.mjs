@@ -5,7 +5,7 @@ import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
 import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
-import { editorialPath, jobBoardsIn, ownBoard, boardId } from './lib/career-urls.mjs';
+import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { paced } from './lib/pace.mjs';
@@ -534,7 +534,7 @@ const configuredBoards=new Set(sources.filter(source=>source.token||source.host)
 
 // A career page that links or embeds its own public board is read through the board's API, not scraped.
 async function boardJobs(pages,source) {
-  const board=ownBoard(jobBoardsIn(pages.join('\n')).filter(found=>!configuredBoards.has(boardId(found))),{company:source.company,url:source.url});
+  const board=companyBoard([pages.join('\n'),source.evidence?.url||''],{company:source.company,url:source.url},found=>configuredBoards.has(boardId(found)));
   if(!board) return null;
   try {
     const rows=await fetchSource({...source,...board});

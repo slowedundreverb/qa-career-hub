@@ -73,3 +73,12 @@ export function ownBoard(boards, { company, url }) {
   const named = boards.filter(board => boardWords(board).some(part => words.some(word => part === word || (word.length >= 4 && part.startsWith(word)))));
   return named.length === 1 ? named[0] : null;
 }
+
+// The first text that names the company's own board decides: its pages, then the link of its LinkedIn role. `skip` leaves out boards read elsewhere.
+export function companyBoard(texts, owner, skip = () => false) {
+  for (const text of texts) {
+    const board = ownBoard(jobBoardsIn(text).filter(found => !skip(found)), owner);
+    if (board) return board;
+  }
+  return null;
+}
