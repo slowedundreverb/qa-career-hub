@@ -5,7 +5,8 @@ export function publishedDate(value,now=Date.now()) {
   if(relative) return new Date(now-(/today/i.test(relative[1])?0:/yesterday/i.test(relative[1])?1:Number(relative[2]))*864e5).toISOString();
   const compact=value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
   const time=Date.parse(compact?`${compact[1]}-${compact[2]}-${compact[3]}T${compact[4]}:${compact[5]}:${compact[6]}Z`:value);
-  return Number.isFinite(time)?new Date(time).toISOString():null;
+  // Some sites state the start day instead; a day of slack covers time zones.
+  return time<=now+864e5?new Date(time).toISOString():null;
 }
 
 // An undated role cannot be shown to still be open.

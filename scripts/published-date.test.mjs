@@ -12,6 +12,9 @@ test('publication dates from every source become ISO strings', () => {
   assert.equal(publishedDate('20261214T215703', now), '2026-12-14T21:57:03.000Z');
   assert.equal(publishedDate({}, now), null);
   assert.equal(publishedDate('soon', now), null);
+  // Luxoft states 1 January for roles already open: a day still to come is no publication date. Time zones may run a few hours ahead.
+  assert.equal(publishedDate('2027-01-01 00:00:00', now), null);
+  assert.equal(publishedDate('2026-12-17T02:00:00Z', now), '2026-12-17T02:00:00.000Z');
 });
 
 test('a LinkedIn role counts as open for 30 days after it was posted', () => {

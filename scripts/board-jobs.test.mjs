@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
+import { cachedJobs, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 
 const salary = { min: 52100, max: 66100, currency: 'EUR', period: 'year' };
 const own = { id: 'career-https-libertex-com', company: 'Libertex Europe', title: 'System Quality Assurance Tester', url: 'https://libertex.com/', salary: null };
@@ -56,4 +56,25 @@ test('one vacancy on every language version of a site stays one card', () => {
   const cards = urls => uniqueVacancies(urls.map(job)).map(j => j.url);
   assert.deepEqual(cards(['https://www.tgw-group.com/en/jobs/1195/', 'https://www.tgw-group.com/uk/jobs/1195/', 'https://www.tgw-group.com/en-us/jobs/1195/', 'https://www.tgw-group.com/en/jobs/1196/']), ['https://www.tgw-group.com/en/jobs/1195/', 'https://www.tgw-group.com/en/jobs/1196/']);
   assert.deepEqual(cards(['https://bloom.dk/jobs/qa-423/', 'https://bloom.dk/en/jobs/qa-423/']), ['https://bloom.dk/jobs/qa-423/']);
+});
+
+test('one vacancy posted several times in one city stays one card, the newest', () => {
+  const job = (url, rest) => ({ company: 'ClickHouse', title: 'QA Engineer', location: 'EMEA', publishedAt: null, salary: null, url, ...rest });
+  const urls = jobs => newestOfSame(jobs).map(j => j.url);
+  assert.deepEqual(urls([job('old', { publishedAt: '2026-10-06T00:00:00.000Z' }), job('new', { title: 'QA engineer ', publishedAt: '2026-12-17T00:00:00.000Z' }), job('undated')]), ['new']);
+  // Equally fresh: the one that states a salary, else the first.
+  assert.deepEqual(urls([job('a'), job('paid', { salary }), job('b')]), ['paid']);
+  assert.deepEqual(urls([job('a'), job('b')]), ['a']);
+  // Another city, title or company is another vacancy.
+  assert.deepEqual(urls([job('a'), job('b', { location: 'Berlin, Germany' }), job('c', { title: 'QA Lead' }), job('d', { company: 'Acme' })]), ['a', 'b', 'c', 'd']);
+});
+
+test('cards whose city is unknown are never taken for one vacancy', () => {
+  for (const location of ['Remote, Global', 'Official QA search, Global', 'Not specified', '2 Locations']) {
+    assert.equal(newestOfSame(['a', 'b'].map(url => ({ company: 'Inetum', title: 'QA', location, url }))).length, 2, location);
+  }
+  // QESTIT's cards for Austria, Germany and Switzerland all showed the company's own Stockholm.
+  const qestit = ['at', 'de', 'ch'].map(url => ({ company: 'QESTIT', title: 'Test Engineer', location: 'Stockholm, Sweden', url }));
+  assert.equal(newestOfSame(qestit, new Map([['qestit', 'Stockholm, Sweden']])).length, 3);
+  assert.equal(newestOfSame(qestit, new Map([['qestit', 'Malmo, Sweden']])).length, 1);
 });

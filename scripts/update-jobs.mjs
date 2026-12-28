@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs } from '../src/data/jobs.js';
-import { cachedJobs, mergeBoardJobs, uniqueVacancies } from './lib/board-jobs.mjs';
+import { cachedJobs, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
@@ -201,7 +201,7 @@ const countryPatterns = [
   ['United Arab Emirates', /\b(?:united arab emirates|uae|dubai|abu dhabi)\b/i],
   ['Vietnam', /\b(?:vietnam|viet nam|ho chi minh|hanoi|da nang)\b/i],
   ['Philippines', /\b(?:philippines|manila|quezon city|cebu|makati|taguig)\b/i],
-  ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus)\b/i],
+  ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus|san jose,? ca)\b/i],
   ['United Kingdom', /\b(?:united kingdom|uk|london|manchester|edinburgh|belfast)\b/i],
   ['Canada', /\b(?:canada|toronto|vancouver|montreal|ottawa|calgary)\b/i],
   ['Germany', /\b(?:germany|berlin|munich|hamburg|frankfurt|cologne)\b/i],
@@ -244,13 +244,15 @@ const countryPatterns = [
   ['New Zealand', /\b(?:new zealand|auckland|wellington)\b/i],
   ['Brazil', /\b(?:brazil|sao paulo|são paulo)\b/i],
   ['Mexico', /\b(?:mexico|mexico city)\b/i],
-  ['Costa Rica', /\b(?:costa rica|san jos[eé])\b/i],
+  ['Costa Rica', /\b(?:costa rica|san jos[eé](?!,? ca\b))\b/i],
+  ['Peru', /\b(?:peru|perú)\b/i],
+  ['Morocco', /\b(?:morocco|casablanca|rabat)\b/i],
   ['Argentina', /\b(?:argentina|buenos aires)\b/i],
   ['Colombia', /\b(?:colombia|bogota|bogotá)\b/i],
   ['China', /\b(?:china|beijing|shanghai|shenzhen|xian|xi'an|shaanxi)\b/i],
   ['South Africa', /\b(?:south africa|cape town|johannesburg)\b/i]
 ];
-const countryOf = location => {
+export const countryOf = location => {
   const value=String(location||'');
   const matches=countryPatterns.filter(([,pattern])=>pattern.test(value)).map(([country])=>country);
   if(matches.length) return [...new Set(matches)].join(' / ');
@@ -463,6 +465,19 @@ export function pageJobTitle(html) {
   return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||'';
 }
 
+// The place a vacancy page states under "Location" (and "Country"); only one in a known country counts, so menu items do not, nor do country pickers.
+export function statedPlace(html) {
+  const blocks=html.replace(/<(script|style|noscript|select)\b[^>]*>[\s\S]*?<\/\1>/gi,'').split(/<[^>]+>/).map(strip).filter(Boolean);
+  const after=label=>blocks.flatMap((text,i)=>{
+    const found=text.match(label);
+    return found?[strip(found[1]||blocks[i+1]).replace(/^[\s:·—–-]+|[\s.]+$/g,'')]:[];
+  });
+  const known=place=>countryPatterns.find(([,pattern])=>pattern.test(place))?.[0];
+  const country=after(/^country\s*(?::\s*(.*))?$/i).find(known);
+  return after(/^(?:job |work )?locations?\s*(?::\s*(.*))?$/i).map(place=>
+    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(known)||'';
+}
+
 async function verifyDiscoveredJobs(rows,source) {
   const verified=await mapWithConcurrency(rows.slice(0,40),4,async row=>{
     try {
@@ -475,7 +490,8 @@ async function verifyDiscoveredJobs(rows,source) {
       const pageSalary=()=>parseSalaryText(strip(page.text));
       if(structured) return {...structured,id:row.id,source:'Official career page · verified structured job',salary:structured.salary||pageSalary()};
       const description=strip(page.text).slice(0,4000);
-      return toJob(source,{...row,id:row.id,title:verifiedTitle,description,url:page.url,sourceLabel:'Official career page · verified job',salary:pageSalary()});
+      const location=(row.location===source.location&&statedPlace(page.text))||row.location; // source.location is the company's home, not the job's place
+      return toJob(source,{...row,id:row.id,location,title:verifiedTitle,description,url:page.url,sourceLabel:'Official career page · verified job',salary:pageSalary()});
     } catch {
       return row;
     }
@@ -798,6 +814,9 @@ export async function collectJobs({checkCompanies=false}={}) {
     }));
     const inactiveLinks=new Set(report.jobLinks.filter(link=>link.status==='broken').map(link=>link.id));
     jobs=jobs.filter(job=>!inactiveLinks.has(job.id));
+  }
+  jobs=newestOfSame(jobs,new Map(careerSources.map(source=>[source.company.toLowerCase(),source.location]))); // after the link check, so a dead link never hides its working copy
+  if(checkCompanies){
     const counts=jobs.reduce((result,job)=>{
       const key=job.company.toLowerCase();
       result.set(key,(result.get(key)||0)+1);
@@ -812,7 +831,8 @@ export async function collectJobs({checkCompanies=false}={}) {
   }
 
   const validCareerLinks=checkCompanies?report.companies.filter(x=>['reachable','protected'].includes(x.status)).length:0;
-  const validJobLinks=checkCompanies?report.jobLinks.filter(x=>['reachable','protected'].includes(x.status)).length:0;
+  const shown=new Set(jobs.map(job=>job.id));
+  const validJobLinks=checkCompanies?report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length:0;
   const companyStatus=checkCompanies?` Career URL: ${validCareerLinks}/${companies.length}. Vacancy URL: ${validJobLinks}/${jobs.length}.`:'';
   const meta={generatedAt:report.generatedAt,linkedinConnected,coveredCompanies,message:`Проверены официальные ATS и career-страницы: ${report.sources.filter(x=>x.status==='ok').length}/${effectiveSources.length}.${companyStatus} Ошибки не остановили остальные источники.`};
   return {jobs,linkedinJobs,meta,report};

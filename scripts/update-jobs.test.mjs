@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { fetchText, pageJobTitle } from './update-jobs.mjs';
+import { countryOf, fetchText, pageJobTitle, statedPlace } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -27,4 +27,25 @@ test('a vacancy page is recognised by the same QA titles the site shows', () => 
     assert.equal(pageJobTitle(`<script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', title })}</script><title>Careers</title>`), title);
   }
   assert.equal(pageJobTitle('<h1>Quality engineering</h1><title>Our teams</title>'), '');
+});
+
+test('a vacancy page says where the job is', () => {
+  // Inetum: labels and values in separate blocks.
+  assert.equal(statedPlace('<p><b>Country</b></p><div><p>Peru</p></div><p><b>Location</b></p><div><p>San Isidro</p></div>'), 'San Isidro, Peru');
+  assert.equal(statedPlace('<p><b>Country</b></p><p>Morocco</p><p><b>Location</b></p><p>Casablanca</p>'), 'Casablanca, Morocco');
+  assert.equal(statedPlace('<b>Locations</b> : Orlando, Florida, United States of America<br>'), 'Orlando, Florida, United States of America');
+  assert.equal(statedPlace('<p>Location: Ho Chi Minh, Vietnam</p>'), 'Ho Chi Minh, Vietnam');
+  assert.equal(statedPlace('<b>Location</b><i>· Warsaw, Poland</i>'), 'Warsaw, Poland');
+  // Menus and country pickers are not places.
+  assert.equal(statedPlace('<a>Locations</a><a>Insights</a><label>Country</label><select><option>Peru</option><option>Poland</option></select>'), '');
+  assert.equal(statedPlace('<b>Location</b><i>Ho Chi Minh, Vietnam</i><b>Country</b><li>Australia</li>'), 'Ho Chi Minh, Vietnam');
+  // A menu above the vacancy does not hide its place.
+  assert.equal(statedPlace('<a>Locations</a><a>About us</a><b>Location:</b><span>Columbia, Maryland, United States</span>'), 'Columbia, Maryland, United States');
+});
+
+test('San Jose in California is not in Costa Rica', () => {
+  assert.equal(countryOf('San Jose, CA, us'), 'United States');
+  assert.equal(countryOf('San Jose, CA, USA'), 'United States');
+  assert.equal(countryOf('San José, Costa Rica'), 'Costa Rica');
+  assert.equal(countryOf('San Jose'), 'Costa Rica');
 });

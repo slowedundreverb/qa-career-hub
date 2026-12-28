@@ -35,3 +35,20 @@ export function uniqueVacancies(jobs) {
   }
   return [...cards.values()];
 }
+
+// Placeholders and Workday's count of places: such a card may be any city's.
+const unknownPlace = /(?:^|, )Global$|^Not specified$|^\d+ Locations$/i;
+
+// An employer often posts one vacancy several times (Luxoft, ClickHouse): one card per company, title and city stays,
+// the newest, and among equally fresh ones the one that states a salary. A card showing its company's home place
+// (homes: company name in lower case → place) got it because its page named none we could read: its city is unknown too.
+export function newestOfSame(jobs, homes = new Map()) {
+  const cards = new Map();
+  const time = j => Date.parse(j.publishedAt) || 0;
+  for (const j of jobs) {
+    const key = unknownPlace.test(j.location) || j.location === homes.get(j.company.toLowerCase()) ? j.url : [j.company, j.title, j.location].map(part => part.trim()).join('|').toLowerCase();
+    const seen = cards.get(key);
+    if (!seen || time(j) > time(seen) || (time(j) === time(seen) && j.salary && !seen.salary)) cards.set(key, j);
+  }
+  return [...cards.values()];
+}
