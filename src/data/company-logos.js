@@ -2514,6 +2514,7 @@ export const companyLogos = {
   "pab staffing solutions ltd": "./src/assets/company-logos/pab-staffing-solutions-ltd.jpg",
   "pacte novation": "./src/assets/company-logos/pacte-novation.png",
   "pahrtners": "./src/assets/company-logos/pahrtners.png",
+  "pakcareers.pk": "./src/assets/company-logos/pakcareers-pk.png",
   "panel sistemas informaticos": "./src/assets/company-logos/panel-sistemas-informaticos.png",
   "paragon alpha - hedge fund talent business": "./src/assets/company-logos/paragon-alpha-hedge-fund-talent-business.jpg",
   "parallel consulting": "./src/assets/company-logos/parallel-consulting.png",
