@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { countryOf, fetchText, pageJobTitle, statedPlace } from './update-jobs.mjs';
+import { countryOf, fetchText, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -48,4 +48,9 @@ test('San Jose in California is not in Costa Rica', () => {
   assert.equal(countryOf('San Jose, CA, USA'), 'United States');
   assert.equal(countryOf('San José, Costa Rica'), 'Costa Rica');
   assert.equal(countryOf('San Jose'), 'Costa Rica');
+});
+
+test('a link copied from HTML opens the page, not an error', () => {
+  assert.equal(normalizeUrl('/JobDetails.aspx?Page=1&amp;JobID=2917#top', 'https://www.millermaxwell.co.uk/jobs'), 'https://www.millermaxwell.co.uk/JobDetails.aspx?Page=1&JobID=2917');
+  assert.equal(normalizeUrl('mailto:jobs@example.com', 'https://example.com/'), null);
 });

@@ -343,9 +343,9 @@ export async function fetchText(url,{method='GET',headers={},body,timeout=18000,
 const listingSignal=/\b(?:jobs?|vacanc(?:y|ies)|positions?|open roles?|openings?|opportunities|careers?)\b/i;
 const ctaSignal=/\b(?:view|see|explore|find|search|browse|show|all|open|current|available|join)\b/i;
 
-const normalizeUrl=(value,base)=>{
+export const normalizeUrl=(value,base)=>{
   try {
-    const url=new URL(value,base);
+    const url=new URL(String(value).replace(/&amp;/gi,'&'),base);
     if(!/^https?:$/.test(url.protocol)) return null;
     url.hash='';
     return url.href;
