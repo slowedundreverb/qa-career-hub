@@ -83,7 +83,7 @@ const sources = [
   { type:'ashby', token:'loancrate', company:'Loancrate', industry:'Mortgage fintech' },
   { type:'ashby', token:'hamsa', company:'Hamsa', industry:'Financial infrastructure' },
   { type:'ashby', token:'PaveBank', company:'Pave Bank', industry:'Digital banking' },
-  { type:'ashby', token:'Lendable', company:'Lendable', industry:'Fintech' },
+  { type:'ashby', token:'Zable', company:'Lendable', industry:'Fintech' },
   { type:'ashby', token:'maxrewards', company:'MaxRewards', industry:'Fintech' },
   { type:'ashby', token:'masabi', company:'Masabi', industry:'Payments' },
   { type:'ashby', token:'gen-digital', company:'MoneyLion', industry:'Fintech' },

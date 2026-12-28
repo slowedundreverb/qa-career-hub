@@ -6,8 +6,8 @@ const fromBoard = j => j.id.startsWith('ergodotisi-');
 const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
 
 // Yesterday's cards kept when a source fails: the board's cards carry their employers' names, so they are found by id;
-// an employer's failed page never brings back the board's copy of its ad. A source silent for 30 days loses its cards.
-export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 30, now) && (source.type === 'ergodotisi'
+// an employer's failed page never brings back the board's copy of its ad. A source silent for 14 days loses its cards.
+export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 14, now) && (source.type === 'ergodotisi'
   ? fromBoard(j)
   : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase()));
 

@@ -29,9 +29,9 @@ test('a failed source keeps only its own cards from yesterday', () => {
   assert.deepEqual(cachedJobs({ type: 'career', company: 'libertex europe' }, previous), [ownCard]);
 });
 
-test('a card nobody could confirm for 30 days is dropped, not kept forever', () => {
+test('a card nobody could confirm for 14 days is dropped, not kept forever', () => {
   const card = (id, lastChecked) => ({ id, company: 'Global Payments', title: 'QA Engineer', lastChecked });
-  const previous = [card('confirmed', '2026-12-26T12:00:00.000Z'), card('silent', '2026-11-15T12:00:00.000Z'), card('undated')];
+  const previous = [card('confirmed', '2026-12-26T12:00:00.000Z'), card('silent', '2026-12-13T12:00:00.000Z'), card('undated')];
   assert.deepEqual(cachedJobs({ type: 'workday', company: 'Global Payments' }, previous, Date.parse('2026-12-28T00:00:00Z')).map(j => j.id), ['confirmed']);
 });
 

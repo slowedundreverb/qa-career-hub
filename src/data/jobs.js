@@ -5025,8 +5025,8 @@ export const jobs = [
       "Android"
     ],
     "publishedAt": "2026-11-05T16:21:11.547Z",
-    "lastChecked": "2026-12-08T16:56:10.736Z",
-    "source": "Ashby · official ATS · cached after temporary source error",
+    "lastChecked": "2026-12-28T15:06:08.383Z",
+    "source": "Ashby · official ATS",
     "url": "https://jobs.ashbyhq.com/Zable/fdfee8a5-084d-4e01-887f-c9d169ea4e12",
     "status": "active",
     "matchScore": 83,
@@ -12016,35 +12016,6 @@ export const jobs = [
     },
     "matchScore": 75,
     "country": "Country not specified"
-  },
-  {
-    "id": "career-https-sokonikwetu-com-jobs-detail-sdet-ai-assisted-latam-productiv-team-417e2f9fb7f962172d12dad03011a1d9",
-    "title": "SDET (AI-Assisted) - LatAm",
-    "company": "Sokoni Kwetu",
-    "industry": "IT Services and IT Consulting",
-    "region": "Latin America",
-    "location": "Colombia",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "FULL_TIME About the role Join a product pod as our SDET and own quality end to end. You'll write automation code, use AI tools to build and maintain tests faster, and make sure the team always knows how ready a release is. We're building an automation-first, A",
-    "requirements": "FULL_TIME About the role Join a product pod as our SDET and own quality end to end. You'll write automation code, use AI tools to build and maintain tests faster, and make sure the team always knows how ready a release is. We're building an automation-first, AI-assisted approach to quality engineering. What you'll do Own quality in your pod: Define a risk-based test strategy and embed quality from refinement through release Build automation: Write clean, maintainable test code in Python or JavaScript or TypeScript ",
-    "technologies": [
-      "Java",
-      "API",
-      "CI/CD",
-      "Playwright",
-      "Cypress",
-      "Python",
-      "JavaScript",
-      "TypeScript"
-    ],
-    "publishedAt": "2026-12-11T05:00:00.000Z",
-    "lastChecked": "2026-12-11T22:14:09.374Z",
-    "source": "Official career page · verified structured job · cached after temporary source error",
-    "url": "https://sokonikwetu.com/jobs/detail/sdet-ai-assisted-latam-productiv-team-417e2f9fb7f962172d12dad03011a1d9",
-    "status": "active",
-    "matchScore": 75,
-    "country": "Colombia"
   },
   {
     "id": "gh-8973390002",
