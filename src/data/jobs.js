@@ -352,6 +352,105 @@ export const jobs = [
     "country": "Cyprus"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-531084",
+    "title": "EDAi QA Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "EDAi QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
+    "requirements": "EDAi QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details EDAi QA Engineer Job ID 531084 Posted since 30-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
+    "technologies": [
+      "Selenium",
+      "Postman",
+      "API",
+      "Playwright",
+      "Python",
+      "TypeScript",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T13:42:17.626Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/531084",
+    "status": "active",
+    "salary": {
+      "min": 17700,
+      "max": 35400,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 95,
+    "country": "Egypt"
+  },
+  {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-528341",
+    "title": "SW QA Engineer - Associate",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Europe",
+    "location": "Athens - Attikí - Greece",
+    "format": "On-site",
+    "level": "Middle",
+    "description": "SW QA Engineer - Associate - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Se",
+    "requirements": "SW QA Engineer - Associate - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details SW QA Engineer - Associate Job ID 528341 Posted since 25-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (India) Private ",
+    "technologies": [
+      "Java",
+      "Selenium",
+      "Postman",
+      "API",
+      "CI/CD",
+      "Playwright",
+      "Python",
+      "JavaScript",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T13:42:19.840Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/528341",
+    "status": "active",
+    "salary": null,
+    "matchScore": 95,
+    "country": "Greece"
+  },
+  {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-517492",
+    "title": "Software QA Engineer - Advanced, Test Automation & AI",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Asia-Pacific",
+    "location": "India / Philippines",
+    "format": "On-site",
+    "level": "Middle",
+    "description": "Software QA Engineer - Advanced, Test Automation & AI - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简",
+    "requirements": "Software QA Engineer - Advanced, Test Automation & AI - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Software QA Engineer - Advanced, Test Automation & AI Job ID 517492 Posted since 18-Aug-2026 Organization Digital Industries Field of work Research & Developm",
+    "technologies": [
+      "Java",
+      "Selenium",
+      "TestNG",
+      "JUnit",
+      "API",
+      "CI/CD",
+      "Playwright",
+      "Cypress",
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T13:42:20.233Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/517492",
+    "status": "active",
+    "salary": null,
+    "matchScore": 95,
+    "country": "Philippines / India"
+  },
+  {
     "id": "gh-4951687101",
     "title": "Lead Hybrid QA Engineer ",
     "company": "Sporty Group",
@@ -533,105 +632,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 95,
     "country": "Romania"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-531084",
-    "title": "EDAi QA Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "EDAi QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
-    "requirements": "EDAi QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details EDAi QA Engineer Job ID 531084 Posted since 30-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
-    "technologies": [
-      "Selenium",
-      "Postman",
-      "API",
-      "Playwright",
-      "Python",
-      "TypeScript",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T13:42:17.626Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/531084",
-    "status": "active",
-    "salary": {
-      "min": 17700,
-      "max": 35400,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 95,
-    "country": "Egypt"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-528341",
-    "title": "SW QA Engineer - Associate",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Europe",
-    "location": "Athens - Attikí - Greece",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "SW QA Engineer - Associate - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Se",
-    "requirements": "SW QA Engineer - Associate - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details SW QA Engineer - Associate Job ID 528341 Posted since 25-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (India) Private ",
-    "technologies": [
-      "Java",
-      "Selenium",
-      "Postman",
-      "API",
-      "CI/CD",
-      "Playwright",
-      "Python",
-      "JavaScript",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T13:42:19.840Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/528341",
-    "status": "active",
-    "salary": null,
-    "matchScore": 95,
-    "country": "Greece"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-517492",
-    "title": "Software QA Engineer - Advanced, Test Automation & AI",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Asia-Pacific",
-    "location": "India / Philippines",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "Software QA Engineer - Advanced, Test Automation & AI - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简",
-    "requirements": "Software QA Engineer - Advanced, Test Automation & AI - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Software QA Engineer - Advanced, Test Automation & AI Job ID 517492 Posted since 18-Aug-2026 Organization Digital Industries Field of work Research & Developm",
-    "technologies": [
-      "Java",
-      "Selenium",
-      "TestNG",
-      "JUnit",
-      "API",
-      "CI/CD",
-      "Playwright",
-      "Cypress",
-      "Python",
-      "JavaScript",
-      "TypeScript",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T13:42:20.233Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/517492",
-    "status": "active",
-    "salary": null,
-    "matchScore": 95,
-    "country": "Philippines / India"
   },
   {
     "id": "career-https-career-luxoft-com-jobs-senior-mobile-qa-engineer-sdet-31177",
@@ -925,42 +925,6 @@ export const jobs = [
     "status": "active",
     "salary": null,
     "matchScore": 95,
-    "country": "Worldwide"
-  },
-  {
-    "id": "gh-8009789003",
-    "title": "Senior QA Engineer",
-    "company": "Cross River",
-    "industry": "Financial Services",
-    "region": "Global",
-    "location": "Remote",
-    "format": "Remote",
-    "level": "Senior",
-    "description": "Who We Are Cross River builds the infrastructure behind the world’s most innovative financial products. Our technology and capital solutions power payments, cards, lending, and digital asset capabilities that move money safely, instantly, and inclusively — tru",
-    "requirements": "Who We Are Cross River builds the infrastructure behind the world’s most innovative financial products. Our technology and capital solutions power payments, cards, lending, and digital asset capabilities that move money safely, instantly, and inclusively — trusted by leading fintechs, enterprises, and disruptors across the globe. Our mission is simple: to build the financial infrastructure that expands access and opportunity for all. Guided by a culture of collaboration, curiosity, and purpose, Cross River has been",
-    "technologies": [
-      "API",
-      "SQL",
-      "PostgreSQL",
-      "CI/CD",
-      "Playwright",
-      "Cypress",
-      "TypeScript",
-      "iOS"
-    ],
-    "specialization": null,
-    "publishedAt": "2026-11-04T21:28:59.000Z",
-    "lastChecked": "2026-12-29T15:09:48.088Z",
-    "source": "Greenhouse · official ATS",
-    "url": "https://www.crossriver.com/greenhouse?gh_jid=8009789003",
-    "status": "active",
-    "salary": {
-      "min": 120000,
-      "max": 160000,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 89,
     "country": "Worldwide"
   },
   {
@@ -1901,6 +1865,72 @@ export const jobs = [
     "country": "Serbia"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533021",
+    "title": "SW QA Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "New Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "SW QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Job",
+    "requirements": "SW QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details SW QA Engineer Job ID 533021 Posted since 15-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Private F",
+    "technologies": [
+      "API",
+      "Playwright",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-28T15:12:22.683Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533021",
+    "status": "active",
+    "salary": {
+      "min": 27000,
+      "max": 34700,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 89,
+    "country": "Egypt"
+  },
+  {
+    "id": "gh-8009789003",
+    "title": "Senior QA Engineer",
+    "company": "Cross River",
+    "industry": "Financial Services",
+    "region": "Global",
+    "location": "Remote",
+    "format": "Remote",
+    "level": "Senior",
+    "description": "Who We Are Cross River builds the infrastructure behind the world’s most innovative financial products. Our technology and capital solutions power payments, cards, lending, and digital asset capabilities that move money safely, instantly, and inclusively — tru",
+    "requirements": "Who We Are Cross River builds the infrastructure behind the world’s most innovative financial products. Our technology and capital solutions power payments, cards, lending, and digital asset capabilities that move money safely, instantly, and inclusively — trusted by leading fintechs, enterprises, and disruptors across the globe. Our mission is simple: to build the financial infrastructure that expands access and opportunity for all. Guided by a culture of collaboration, curiosity, and purpose, Cross River has been",
+    "technologies": [
+      "API",
+      "SQL",
+      "PostgreSQL",
+      "CI/CD",
+      "Playwright",
+      "Cypress",
+      "TypeScript",
+      "iOS"
+    ],
+    "specialization": null,
+    "publishedAt": "2026-11-04T21:28:59.000Z",
+    "lastChecked": "2026-12-29T15:09:48.088Z",
+    "source": "Greenhouse · official ATS",
+    "url": "https://www.crossriver.com/greenhouse?gh_jid=8009789003",
+    "status": "active",
+    "salary": {
+      "min": 120000,
+      "max": 160000,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 89,
+    "country": "Worldwide"
+  },
+  {
     "id": "gh-8011482003",
     "title": "Mobile QA Engineer",
     "company": "DKB Code Factory",
@@ -2249,36 +2279,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 89,
     "country": "Europe · multiple countries"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533021",
-    "title": "SW QA Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "New Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "SW QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Job",
-    "requirements": "SW QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details SW QA Engineer Job ID 533021 Posted since 15-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Private F",
-    "technologies": [
-      "API",
-      "Playwright",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-28T15:12:22.683Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533021",
-    "status": "active",
-    "salary": {
-      "min": 27000,
-      "max": 34700,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 89,
-    "country": "Egypt"
   },
   {
     "id": "gh-5033105101",
@@ -6690,6 +6690,34 @@ export const jobs = [
     "country": "Czech Republic"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533052",
+    "title": "Circuit Simulation QA Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "Circuit Simulation QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Jo",
+    "requirements": "Circuit Simulation QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Circuit Simulation QA Engineer Job ID 533052 Posted since 15-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limit",
+    "technologies": [
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T15:19:56.765Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533052",
+    "status": "active",
+    "salary": {
+      "min": 19100,
+      "max": 38200,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 82,
+    "country": "Egypt"
+  },
+  {
     "id": "gh-8952540002",
     "title": "QA Engineer",
     "company": "TTC Global",
@@ -6786,34 +6814,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 82,
     "country": "United States"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533052",
-    "title": "Circuit Simulation QA Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "Circuit Simulation QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Jo",
-    "requirements": "Circuit Simulation QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Circuit Simulation QA Engineer Job ID 533052 Posted since 15-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limit",
-    "technologies": [
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:07:56.699Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533052",
-    "status": "active",
-    "salary": {
-      "min": 19100,
-      "max": 38200,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 82,
-    "country": "Egypt"
   },
   {
     "id": "gh-4995581101",
@@ -8713,6 +8713,35 @@ export const jobs = [
     "country": "Netherlands"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-530624",
+    "title": "QA Test Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
+    "requirements": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer Job ID 530624 Posted since 24-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
+    "technologies": [
+      "Python",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T13:42:17.888Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/530624",
+    "status": "active",
+    "salary": {
+      "min": 17700,
+      "max": 35400,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 77,
+    "country": "Egypt"
+  },
+  {
     "id": "gh-4181844009",
     "title": "QA Automation Engineer",
     "company": "Ubiquiti Inc.",
@@ -8953,35 +8982,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 77,
     "country": "Czech Republic"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-530624",
-    "title": "QA Test Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
-    "requirements": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer Job ID 530624 Posted since 24-Nov-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
-    "technologies": [
-      "Python",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T13:42:17.888Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/530624",
-    "status": "active",
-    "salary": {
-      "min": 17700,
-      "max": 35400,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 77,
-    "country": "Egypt"
   },
   {
     "id": "teamtailor-https-ernicareersph-teamtailor-com-jobs-8521917-senior-automation-x-api-test-engineer",
@@ -13025,6 +13025,34 @@ export const jobs = [
     "country": "Brazil"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-514456",
+    "title": "Software QA Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "New Cairo - Al Qahirah - Egypt",
+    "format": "On-site",
+    "level": "Middle",
+    "description": "Software QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search A",
+    "requirements": "Software QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Software QA Engineer Job ID 514456 Posted since 28-Jul-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company",
+    "technologies": [
+      "Python"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T15:19:54.829Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/514456",
+    "status": "active",
+    "salary": {
+      "min": 17700,
+      "max": 35400,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 74,
+    "country": "Egypt"
+  },
+  {
     "id": "workable-1eccf2cd8a",
     "title": "QA Engineer (Banking)",
     "company": "payabl.",
@@ -13174,34 +13202,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 74,
     "country": "Austria"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-514456",
-    "title": "Software QA Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "New Cairo - Al Qahirah - Egypt",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "Software QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search A",
-    "requirements": "Software QA Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details Software QA Engineer Job ID 514456 Posted since 28-Jul-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company",
-    "technologies": [
-      "Python"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:07:54.374Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/514456",
-    "status": "active",
-    "salary": {
-      "min": 17700,
-      "max": 35400,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 74,
-    "country": "Egypt"
   },
   {
     "id": "career-https-www-inetum-com-global-en-careers-fafb1b1e-e972-4fa2-be6a-071d7ac40214-html",
@@ -21800,6 +21800,31 @@ export const jobs = [
     "country": "United States"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-532451",
+    "title": "AIML QA/Test Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "AIML QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search ",
+    "requirements": "AIML QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details AIML QA/Test Engineer Job ID 532451 Posted since 10-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Compa",
+    "technologies": [
+      "Docker",
+      "Python",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T14:06:56.487Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/532451",
+    "status": "active",
+    "salary": null,
+    "matchScore": 70,
+    "country": "Egypt"
+  },
+  {
     "id": "gh-8929260002",
     "title": "Test Automation Specialist",
     "company": "TTC Global",
@@ -21877,31 +21902,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 70,
     "country": "Serbia / North Macedonia / Moldova"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-532451",
-    "title": "AIML QA/Test Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "AIML QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search ",
-    "requirements": "AIML QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details AIML QA/Test Engineer Job ID 532451 Posted since 10-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Compa",
-    "technologies": [
-      "Docker",
-      "Python",
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T14:06:56.487Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/532451",
-    "status": "active",
-    "salary": null,
-    "matchScore": 70,
-    "country": "Egypt"
   },
   {
     "id": "career-https-wire-it-careers-page-com-jobs-fb79d9c2-c7a4-468d-85aa-5afb9b8638a2",
@@ -23190,6 +23190,29 @@ export const jobs = [
     "salary": null,
     "matchScore": 70,
     "country": "France"
+  },
+  {
+    "id": "career-https-careers-rina-org-job-la-spezia-junior-site-quality-engineer-19124-1382197455-",
+    "title": "Junior Site Quality Engineer",
+    "company": "RINA",
+    "industry": "Servizi professionali",
+    "region": "Europe",
+    "location": "La Spezia, IT, 19124",
+    "format": "On-site",
+    "level": "Junior",
+    "description": "Junior Site Quality Engineer Job Details | RINA Skip to main content Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application L",
+    "requirements": "Junior Site Quality Engineer Job Details | RINA Skip to main content Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application Language English (United Kingdom) Italiano (Italia) Profile About Why a",
+    "technologies": [
+      "API"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T13:48:00.896Z",
+    "source": "Official career page · verified job",
+    "url": "https://careers.rina.org/job/La-Spezia-Junior-Site-Quality-Engineer-19124/1382197455/",
+    "status": "active",
+    "salary": null,
+    "matchScore": 69,
+    "country": "Italy"
   },
   {
     "id": "gh-8197670003",
@@ -24826,29 +24849,6 @@ export const jobs = [
     "country": "United States"
   },
   {
-    "id": "career-https-careers-rina-org-job-la-spezia-junior-site-quality-engineer-19124-1382197455-",
-    "title": "Junior Site Quality Engineer",
-    "company": "RINA",
-    "industry": "Servizi professionali",
-    "region": "Europe",
-    "location": "La Spezia, IT, 19124",
-    "format": "On-site",
-    "level": "Junior",
-    "description": "Junior Site Quality Engineer Job Details | RINA Skip to main content Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application L",
-    "requirements": "Junior Site Quality Engineer Job Details | RINA Skip to main content Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application Language English (United Kingdom) Italiano (Italia) Profile About Why apply for RINA Diversity, Equity and Inclusion ESG and Sustainability FAQ Current opportunities Speculative application Language English (United Kingdom) Italiano (Italia) Profile About Why a",
-    "technologies": [
-      "API"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T13:48:00.896Z",
-    "source": "Official career page · verified job",
-    "url": "https://careers.rina.org/job/La-Spezia-Junior-Site-Quality-Engineer-19124/1382197455/",
-    "status": "active",
-    "salary": null,
-    "matchScore": 69,
-    "country": "Italy"
-  },
-  {
     "id": "ashby-02cf627f-c54e-4b19-a1a1-557811fc5fdb",
     "title": "Test Engineer (all genders) - Remote Germany or Hungary",
     "company": "Linro",
@@ -25643,32 +25643,6 @@ export const jobs = [
       "period": "year"
     },
     "matchScore": 69,
-    "country": "United States"
-  },
-  {
-    "id": "ashby-e2a62151-cf06-48f3-8aa3-1712f56a69e6",
-    "title": "Flight Test Engineer, Staff (R6305)",
-    "company": "Shield",
-    "industry": "Defense and Space Manufacturing",
-    "region": "USA",
-    "location": "Wichita, KS, US",
-    "format": "On-site",
-    "level": "Lead",
-    "description": "Shield is a venture-backed defense-tech company with the mission of protecting service members and civilians with intelligent systems. Its products include Hivemind autonomy software, V-BAT and X-BAT aircraft, and Aechelon simulation and synthetic reality tech",
-    "requirements": "Shield is a venture-backed defense-tech company with the mission of protecting service members and civilians with intelligent systems. Its products include Hivemind autonomy software, V-BAT and X-BAT aircraft, and Aechelon simulation and synthetic reality technologies. With offices and facilities across the U.S., Europe, the Middle East, and Asia-Pacific, Shield's technology actively supports operations worldwide. For more information, visit www.shield.ai http://www.shield.ai. Follow Shield on LinkedIn https://www.",
-    "technologies": [],
-    "publishedAt": "2026-11-18T14:46:06.626Z",
-    "lastChecked": "2026-12-29T15:13:30.081Z",
-    "source": "Ashby · official ATS",
-    "url": "https://jobs.ashbyhq.com/shield/e2a62151-cf06-48f3-8aa3-1712f56a69e6",
-    "status": "active",
-    "salary": {
-      "min": 144400,
-      "max": 216600,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 62,
     "country": "United States"
   },
   {
@@ -27203,6 +27177,110 @@ export const jobs = [
     "country": "Worldwide"
   },
   {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533382",
+    "title": "QA Test Engineer (PERC)",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "QA Test Engineer (PERC) - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Searc",
+    "requirements": "QA Test Engineer (PERC) - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer (PERC) Job ID 533382 Posted since 22-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability C",
+    "technologies": [],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T15:19:53.793Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533382",
+    "status": "active",
+    "salary": {
+      "min": 19100,
+      "max": 38200,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 62,
+    "country": "Egypt"
+  },
+  {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-532449",
+    "title": "QA Test Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
+    "requirements": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer Job ID 532449 Posted since 16-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
+    "technologies": [],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T15:19:54.206Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/532449",
+    "status": "active",
+    "salary": {
+      "min": 19100,
+      "max": 38200,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 62,
+    "country": "Egypt"
+  },
+  {
+    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533003",
+    "title": "QA/Test Engineer",
+    "company": "Siemens",
+    "industry": "Industrial technology",
+    "region": "Middle East / Africa",
+    "location": "Cairo - Al Qahirah - Egypt",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
+    "requirements": "QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA/Test Engineer Job ID 533003 Posted since 17-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
+    "technologies": [],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T15:19:55.469Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533003",
+    "status": "active",
+    "salary": {
+      "min": 19100,
+      "max": 38200,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 62,
+    "country": "Egypt"
+  },
+  {
+    "id": "ashby-e2a62151-cf06-48f3-8aa3-1712f56a69e6",
+    "title": "Flight Test Engineer, Staff (R6305)",
+    "company": "Shield",
+    "industry": "Defense and Space Manufacturing",
+    "region": "USA",
+    "location": "Wichita, KS, US",
+    "format": "On-site",
+    "level": "Lead",
+    "description": "Shield is a venture-backed defense-tech company with the mission of protecting service members and civilians with intelligent systems. Its products include Hivemind autonomy software, V-BAT and X-BAT aircraft, and Aechelon simulation and synthetic reality tech",
+    "requirements": "Shield is a venture-backed defense-tech company with the mission of protecting service members and civilians with intelligent systems. Its products include Hivemind autonomy software, V-BAT and X-BAT aircraft, and Aechelon simulation and synthetic reality technologies. With offices and facilities across the U.S., Europe, the Middle East, and Asia-Pacific, Shield's technology actively supports operations worldwide. For more information, visit www.shield.ai http://www.shield.ai. Follow Shield on LinkedIn https://www.",
+    "technologies": [],
+    "publishedAt": "2026-11-18T14:46:06.626Z",
+    "lastChecked": "2026-12-29T15:13:30.081Z",
+    "source": "Ashby · official ATS",
+    "url": "https://jobs.ashbyhq.com/shield/e2a62151-cf06-48f3-8aa3-1712f56a69e6",
+    "status": "active",
+    "salary": {
+      "min": 144400,
+      "max": 216600,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 62,
+    "country": "United States"
+  },
+  {
     "id": "gh-8929294002",
     "title": "Test Automation Architect",
     "company": "TTC Global",
@@ -27425,84 +27503,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 62,
     "country": "Bulgaria"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533382",
-    "title": "QA Test Engineer (PERC)",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "QA Test Engineer (PERC) - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Searc",
-    "requirements": "QA Test Engineer (PERC) - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer (PERC) Job ID 533382 Posted since 22-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability C",
-    "technologies": [],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:07:52.120Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533382",
-    "status": "active",
-    "salary": {
-      "min": 19100,
-      "max": 38200,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 62,
-    "country": "Egypt"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-532449",
-    "title": "QA Test Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
-    "requirements": "QA Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA Test Engineer Job ID 532449 Posted since 16-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
-    "technologies": [],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:07:53.966Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/532449",
-    "status": "active",
-    "salary": {
-      "min": 19100,
-      "max": 38200,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 62,
-    "country": "Egypt"
-  },
-  {
-    "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533003",
-    "title": "QA/Test Engineer",
-    "company": "Siemens",
-    "industry": "Industrial technology",
-    "region": "Middle East / Africa",
-    "location": "Cairo - Al Qahirah - Egypt",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All J",
-    "requirements": "QA/Test Engineer - Job Detail | Careers Marketplace - Siemens Skip to content Skip to footer Job Search All Jobs AI Recommendations FAQs & Support English Deutsch English Español Français Nederlands Portuguese Čestina 中文 (简体) 中文 (繁体) 日本語 Login Job Search All Jobs AI Recommendations FAQs & Support Back to search Job details QA/Test Engineer Job ID 533003 Posted since 17-Dec-2026 Organization Digital Industries Field of work Research & Development Company Siemens Industry Software (A Limited Liability Company - Priva",
-    "technologies": [],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:07:55.182Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.siemens.com/en_US/externaljobs/JobDetail/533003",
-    "status": "active",
-    "salary": {
-      "min": 19100,
-      "max": 38200,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 62,
-    "country": "Egypt"
   },
   {
     "id": "career-https-www-inetum-com-global-en-careers-31fb9ddc-2648-4d94-9b05-da8c25baee1b-html",
