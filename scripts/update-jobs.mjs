@@ -8,10 +8,11 @@ import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs'
 import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
+import { codeName, countriesIn, countryOf, isPlace, regionOf } from './lib/country.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
-import { priorityCountries, excludedCountries, isExcludedCountry, linksToExcluded } from '../src/priority-countries.js';
+import { priorityCountries, isExcludedCountry, linksToExcluded } from '../src/priority-countries.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const root = resolve(dirname(scriptPath), '..');
@@ -184,85 +185,6 @@ const softwareSignal = /software|web|mobile|api|automation|selenium|playwright|c
 const explicitSoftwareQATitle = /\b(qa|sdet|software test|test automation|quality (?:assurance )?engineer)\b/i;
 // "QA Auditor", "ISO 9001 Lead Auditor", "Internal Auditor – QA": food, pharma, lab and finance audit, never software testing.
 const auditTitle = /\baudit/i;
-const regions = {
-  Cyprus: /cyprus|limassol|nicosia/i,
-  UAE: /uae|dubai|abu dhabi|united arab emirates/i,
-  Canada: /canada|toronto|vancouver|montreal|ottawa|calgary/i,
-  USA: /united states|u\.s\.|\busa\b|new york|california|texas|washington|boston|massachusetts|chicago|illinois|florida|seattle|san francisco|los angeles|denver|colorado|austin|miami|atlanta/i,
-  Europe: /europe|emea|united kingdom|\buk\b|ireland|poland|portugal|spain|germany|netherlands|estonia|lithuania|czech|romania|bulgaria|greece|malta|serbia|georgia|armenia|france|italy|sweden|denmark|norway|finland|switzerland|austria|belgium|hungary|slovakia|croatia|latvia|slovenia|ukraine|tbilisi|bucharest|london|berlin|warsaw|prague/i,
-  'Latin America': /latin america|latam|argentina|brazil|mexico|colombia|chile|peru|uruguay|costa rica/i,
-  'Asia-Pacific': /asia|apac|india|singapore|hong kong|japan|korea|australia|new zealand|taiwan|thailand|philippines|indonesia|malaysia|vietnam/i,
-  'Middle East / Africa': /middle east|africa|south africa|egypt|israel|saudi|qatar|bahrain|jordan|kenya|nigeria/i,
-  Global: /remote|global|worldwide|anywhere/i
-};
-const regionOf = location => Object.entries(regions).find(([,pattern])=>pattern.test(location))?.[0] || 'Other';
-const countryPatterns = [
-  ...priorityCountries.map(({name,pattern})=>[name,pattern]),
-  ['United Arab Emirates', /\b(?:united arab emirates|uae|dubai|abu dhabi)\b/i],
-  ['Vietnam', /\b(?:vietnam|viet nam|ho chi minh|hanoi|da nang)\b/i],
-  ['Philippines', /\b(?:philippines|manila|quezon city|cebu|makati|taguig)\b/i],
-  ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus|san jose,? ca)\b/i],
-  ['United Kingdom', /\b(?:united kingdom|northern ireland|uk|london|manchester|edinburgh|belfast)\b/i],
-  ['Canada', /\b(?:canada|toronto|vancouver|montreal|ottawa|calgary)\b/i],
-  ['Germany', /\b(?:germany|berlin|munich|hamburg|frankfurt|cologne)\b/i],
-  ['Spain', /\b(?:spain|madrid|barcelona|valencia|malaga)\b/i],
-  ['Netherlands', /\b(?:netherlands|amsterdam|rotterdam|utrecht)\b/i],
-  ['Italy', /\b(?:italy|milan|rome|turin)\b/i],
-  ['France', /\b(?:france|paris|rennes|lyon|marseille)\b/i],
-  ['Ireland', /\b(?:(?<!northern )ireland|dublin|cork|\birl\b)\b/i],
-  ['Poland', /\b(?:poland|warsaw|krakow|kraków|wroclaw|wrocław|gdansk|gdańsk)\b/i],
-  ['Portugal', /\b(?:portugal|lisbon|porto)\b/i],
-  ['Estonia', /\b(?:estonia|tallinn|tartu)\b/i],
-  ['Czech Republic', /\b(?:czech(?: republic|ia)?|prague|\bcze\b)\b/i],
-  ['Romania', /\b(?:romania|bucharest|cluj)\b/i],
-  ['Bulgaria', /\b(?:bulgaria|sofia)\b/i],
-  ['Greece', /\b(?:greece|athens|thessaloniki)\b/i],
-  ['Malta', /\b(?:malta|valletta)\b/i],
-  ['Ukraine', /\b(?:ukraine|kyiv|kiev|lviv)\b/i],
-  ['Sweden', /\b(?:sweden|stockholm)\b/i],
-  ['Denmark', /\b(?:denmark|copenhagen)\b/i],
-  ['Norway', /\b(?:norway|oslo)\b/i],
-  ['Finland', /\b(?:finland|helsinki)\b/i],
-  ['Switzerland', /\b(?:switzerland|zurich|geneva)\b/i],
-  ['Austria', /\b(?:austria|vienna)\b/i],
-  ['Belgium', /\b(?:belgium|brussels)\b/i],
-  ['Hungary', /\b(?:hungary|budapest)\b/i],
-  ['Lithuania', /\b(?:lithuania|vilnius|kaunas)\b/i],
-  ['Latvia', /\b(?:latvia|riga)\b/i],
-  ['Slovenia', /\b(?:slovenia|ljubljana)\b/i],
-  ['Croatia', /\b(?:croatia|zagreb)\b/i],
-  ['Slovakia', /\b(?:slovakia|bratislava)\b/i],
-  ['Israel', /\b(?:israel|tel aviv|jerusalem)\b/i],
-  ...excludedCountries.map(({name,pattern})=>[name,pattern]),
-  ['Singapore', /\b(?:singapore)\b/i],
-  ['Malaysia', /\b(?:malaysia|kuala lumpur|\bmys\b)\b/i],
-  ['Hong Kong', /\b(?:hong kong)\b/i],
-  ['South Korea', /\b(?:south korea|seoul)\b/i],
-  ['Japan', /\b(?:japan|tokyo|osaka)\b/i],
-  ['Taiwan', /\b(?:taiwan|taipei)\b/i],
-  ['Thailand', /\b(?:thailand|bangkok)\b/i],
-  ['Australia', /\b(?:australia|sydney|melbourne|brisbane)\b/i],
-  ['New Zealand', /\b(?:new zealand|auckland|wellington)\b/i],
-  ['Brazil', /\b(?:brazil|sao paulo|são paulo)\b/i],
-  ['Mexico', /\b(?:mexico|mexico city)\b/i],
-  ['Costa Rica', /\b(?:costa rica|san jos[eé](?!,? ca\b))\b/i],
-  ['Peru', /\b(?:peru|perú)\b/i],
-  ['Morocco', /\b(?:morocco|casablanca|rabat)\b/i],
-  ['Argentina', /\b(?:argentina|buenos aires)\b/i],
-  ['Colombia', /\b(?:colombia|bogota|bogotá)\b/i],
-  ['China', /\b(?:china|beijing|shanghai|shenzhen|xian|xi'an|shaanxi)\b/i],
-  ['South Africa', /\b(?:south africa|cape town|johannesburg)\b/i]
-];
-export const countryOf = location => {
-  const value=String(location||'');
-  const matches=countryPatterns.filter(([,pattern])=>pattern.test(value)).map(([country])=>country);
-  if(matches.length) return [...new Set(matches)].join(' / ');
-  if(/\b(?:europe|emea|european union|eu only)\b/i.test(value)) return 'Europe · multiple countries';
-  if(/\b(?:remote|global|worldwide|anywhere)\b/i.test(value)) return 'Worldwide';
-  // the job URL is passed along for its country hints, but never shown
-  if(/\b(?:asia|apac|latin america|latam|middle east|africa)\b/i.test(value)) return `${strip(value).replace(/\s*https?:\/\/\S+/g,'').slice(0,80)} · multiple countries`;
-  return 'Country not specified';
-};
 const strip = html => String(html||'')
   .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
   .replace(/&amp;/gi,'&')
@@ -395,7 +317,7 @@ function isConcreteJobUrl(url,listingUrl) {
   } catch { return false; }
 }
 
-function jsonLdJobs(html,source,pageUrl) {
+export function jsonLdJobs(html,source,pageUrl) {
   const rows=[];
   for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
     try {
@@ -414,9 +336,10 @@ function jsonLdJobs(html,source,pageUrl) {
         const jobLocations=Array.isArray(item.jobLocation)?item.jobLocation:[item.jobLocation];
         for(const entry of jobLocations.filter(Boolean)){
           const address=entry.address||entry;
-          locations.push([address.addressLocality,address.addressRegion,address.addressCountry?.name||address.addressCountry].filter(Boolean).join(', '));
+          locations.push([address.addressLocality,address.addressRegion,address.addressCountry?.name||address.addressCountry].filter(part=>part&&part!=='UNAVAILABLE').join(', '));
         }
-        const location=locations.filter(Boolean).join(' / ')||item.jobLocationType||source.location||'Not specified';
+        const hiresIn=[item.applicantLocationRequirements].flat().map(place=>String(place?.name||'')).filter(name=>name&&!/^worldwide$/i.test(name)).map(name=>/^[A-Z]{2}$/.test(name)&&codeName(name)||name);
+        const location=locations.filter(Boolean).join(' / ')||(item.jobLocationType&&['Remote',...hiresIn].join(', '))||source.location||'Not specified';
         const url=normalizeUrl(item.url||item.sameAs||pageUrl,pageUrl);
         if(qa.test(title)&&url) rows.push(toJob(source,{id:`jsonld-${url}`,title,description,location,url,publishedAt:item.datePosted||null,sourceLabel:'Official career page · structured listing',salary:salaryFromJsonLd(item.baseSalary)||undefined}));
       }
@@ -470,12 +393,6 @@ export function pageJobTitle(html,listed='') {
   return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||(listed&&statedPlace(html)&&strip(html).toLowerCase().includes(listed.toLowerCase())?listed:'');
 }
 
-// A text that is only a place: some part of it is a known country or city in full, so "STREAMWIDE Romania" is not one.
-const isPlace=text=>/^\p{Lu}/u.test(text)&&text.length<=80&&text.split(/\s*[,/]\s*|\s+[–—-]\s+/).some(part=>countryPatterns.some(([,pattern])=>{
-  const found=part.match(pattern);
-  return found?.index===0&&/^(?:$| (?:and|or|of|city|area|metropolitan|region)\b)/i.test(part.slice(found[0].length));
-}));
-
 const department=/^(?:software )?(?:qa|quality(?: assurance| engineering)?|testing)$/i;
 // The place written between the vacancy title and its description, as in "Test Engineer · Full time · Huskvarna, Sweden".
 function placeNearTitle(blocks,title) {
@@ -497,12 +414,18 @@ export function statedPlace(html,title='') {
   const blocks=html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(head|title|script|style|noscript|select)\b[^>]*>[\s\S]*?<\/\1>/gi,'').split(/<[^>]+>/).map(strip).filter(Boolean);
   const after=label=>blocks.flatMap((text,i)=>{
     const found=text.match(label);
-    return found?[strip(found[1]||blocks[i+1]).replace(/^[\s:·—–-]+|[\s.]+$/g,'')]:[];
+    const value=found&&strip(found[1]||blocks[i+1]).replace(/^[\s:·—–-]+|[\s.]+$/g,'');
+    return found&&(text.includes(':')||!/^[A-Z]{2}$/.test(value))?[value]:[]; // without a colon "AI" or "IT" is another block
   });
-  const known=place=>countryPatterns.find(([,pattern])=>pattern.test(place))?.[0];
-  const country=after(/^country\s*(?::\s*(.*))?$/i).find(known);
-  return after(/^(?:job |work )?location(?:s|\(s\))?\s*(?::\s*(.*))?$/i).map(place=>
-    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(place=>place.length<=120&&known(place))||placeNearTitle(blocks,title);
+  const known=place=>countriesIn(place)[0];
+  const country=after(/^country(?:\/region)?\s*(?::\s*(.*))?$/i).map(name=>/^[A-Z]{2}$/.test(name)&&codeName(name)||name).find(isPlace);
+  return after(/^(?:(?:job |work )?location(?:s|\(s\))?|standorte?)\s*(?::\s*(.*))?$/i).map(place=>{
+    if(!country||place.includes(country)) return place;
+    const [,city,code]=place.match(/^(.*), ([A-Z]{2})(?:, [\dA-Z -]*\d[\dA-Z -]*)?$/)||[]; // "Tangier, MA, 90000"
+    if(code&&codeName(code)===country) return `${city}, ${country}`;
+    return known(place)&&known(place)!==known(country)?place:`${place}, ${country}`;
+  }).find(place=>place.length<=120&&known(place))
+    ||placeNearTitle(blocks,title)||(country&&blocks.some(text=>/^country\/region:/i.test(text))?country:'');
 }
 
 async function verifyDiscoveredJobs(rows,source) {
@@ -826,7 +749,11 @@ export async function collectJobs({checkCompanies=false}={}) {
   }
 
   let jobs=uniqueVacancies(mergeBoardJobs(all))
-    .map(job=>({...job,country:countryOf(`${job.location} ${job.url}`),publishedAt:publishedDate(job.publishedAt)}))
+    .map(job=>{
+      const country=countryOf(job.location,job.url);
+      const region=regionOf(country);
+      return {...job,country,region:region==='Other'?job.region:region,publishedAt:publishedDate(job.publishedAt)};
+    })
     .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&!listingTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(job.id.startsWith('linkedin-evidence-')?postedWithin(job.publishedAt,30):!linksToExcluded(job.url,job.location))) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);

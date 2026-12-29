@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { articleTitle, countryOf, fetchText, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
+import { countryOf } from './lib/country.mjs';
+import { articleTitle, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -38,6 +39,15 @@ test('a vacancy page says where the job is', () => {
   assert.equal(statedPlace('<b>Location</b><i>· Warsaw, Poland</i>'), 'Warsaw, Poland');
   assert.equal(statedPlace('<b>Location(s)</b><p>Athens - Attikí - Greece</p>'), 'Athens - Attikí - Greece'); // Siemens
   assert.equal(statedPlace(`<p>Location: Lodz, PolandJob ID: R0123915 ${'Profession Engineering '.repeat(6)}</p>`), ''); // a whole advert after the label
+  // SAP pages: codes and a postcode.
+  assert.equal(statedPlace('<p>Location:</p><p>La Spezia, IT, 19124</p>'), 'La Spezia, IT, 19124');
+  assert.equal(statedPlace('<p>Location:</p><p>Duncan, SC, US, 29334</p><p>Country/Region:</p><p>United States</p>'), 'Duncan, SC, United States');
+  assert.equal(statedPlace('<p>Location:</p><p>Tangier, MA, 90000</p><p>Country/Region:</p><p>Morocco</p>'), 'Tangier, Morocco'); // not Massachusetts
+  assert.equal(statedPlace('<p>Location:</p><p>GR</p>'), 'GR');
+  assert.equal(statedPlace('<b>Location</b><p>AI</p><b>Location</b><p>*</p><b>Country</b><p>Resume/CV</p>'), '');
+  assert.equal(statedPlace('<p>Standort:</p><p>Wien, AT</p>'), 'Wien, AT');
+  assert.equal(statedPlace('<p>Country/Region:</p><p>IL</p>'), 'Israel'); // QualityAI: under this label it cannot be Illinois
+  assert.equal(statedPlace('<b>Location</b><i>in</i><a>Locations</a><a>ABOUT US</a>'), '');
   // Menus and country pickers are not places.
   assert.equal(statedPlace('<a>Locations</a><a>Insights</a><label>Country</label><select><option>Peru</option><option>Poland</option></select>'), '');
   assert.equal(statedPlace('<b>Location</b><i>Ho Chi Minh, Vietnam</i><b>Country</b><li>Australia</li>'), 'Ho Chi Minh, Vietnam');
@@ -54,6 +64,11 @@ test('a place next to the vacancy title counts without a label', () => {
   assert.equal(near('Full Time', 'Engineering', 'Budapest', 'Senior'), 'Budapest'); // Quanloop
   assert.equal(countryOf(near('Cardiff,', 'United Kingdom of Great Britain and Northern Ireland')), 'United Kingdom');
   assert.equal(near('QA', 'South Korea, Seoul'), 'South Korea, Seoul'); // Global-e: the department is not another vacancy
+  assert.equal(near('Los Angeles', 'Full time'), 'Los Angeles'); // Snap
+  assert.equal(near('Apply For Job', 'Whitewater, WI', 'Posted on December 15, 2026'), 'Whitewater, WI'); // Husco
+  assert.equal(near('Remote Deutschland', 'Vollzeit'), 'Remote Deutschland'); // Bikeleasing
+  // Departments that look like codes, and cities that are also words.
+  assert.equal(near('IT', 'Engineering, IT', 'HR', 'Best', 'Split'), '');
   // Company names, sentences and anything past the start of the description are not the job's place.
   assert.equal(near('Siemens Industry Software (India) Private Limited', 'STREAMWIDE Romania'), '');
   assert.equal(near('to join our team in La Spezia, Italy'), '');
@@ -62,6 +77,16 @@ test('a place next to the vacancy title counts without a label', () => {
   assert.equal(near('Apply now', 'Test Lead', 'Berlin'), '');
   assert.equal(near('Germany', 'France', 'Spain', 'Italy'), '');
   assert.equal(statedPlace('<h1>Open positions</h1><p>Berlin</p>', 'QA Engineer'), '');
+});
+
+test('a remote vacancy names the countries it hires in', () => {
+  const place = posting => jsonLdJobs(`<script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', title: 'QA Engineer', url: 'https://example.com/jobs/1', ...posting })}</script>`,
+    { company: 'Acme', location: 'Warsaw, Poland' }, 'https://example.com/jobs/1')[0].location;
+  assert.equal(place({ jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: [{ '@type': 'Country', name: 'Argentina' }, { '@type': 'Country', name: 'Brazil' }] }), 'Remote, Argentina, Brazil');
+  assert.equal(place({ jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'RO' }, jobLocation: { address: { addressLocality: '' } } }), 'Remote, Romania');
+  assert.equal(place({ jobLocationType: 'TELECOMMUTE' }), 'Remote');
+  assert.equal(place({ jobLocation: { address: { addressLocality: 'UNAVAILABLE', addressRegion: 'UNAVAILABLE', addressCountry: 'UNAVAILABLE' } } }), 'Warsaw, Poland');
+  assert.equal(place({ jobLocation: { address: { addressLocality: 'Lyon', addressCountry: 'FR' } } }), 'Lyon, FR');
 });
 
 test('the title is not taken from a script that builds the page', () => {

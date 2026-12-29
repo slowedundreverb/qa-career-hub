@@ -249,7 +249,7 @@ function jobMatches(j, skip) {
     (skip === 'type' || state.type === 'all' || jobType(j) === state.type) &&
     (skip === 'format' || state.format === 'all' || j.format === state.format) &&
     (skip === 'level' || state.level === 'all' || j.level === state.level) &&
-    (skip === 'location' || state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (j.location.toLowerCase().includes(country) || europeRemote)));
+    (skip === 'location' || state.location === 'all' || j.region?.toLowerCase() === state.location || (state.location === 'priority' && isPriorityCountry(j.country)) || (place && String(j.country||'').split(' / ').includes(place)) || (state.location === 'remote' && j.format === 'Remote') || (country && (`${j.location} ${j.country}`.toLowerCase().includes(country) || europeRemote)));
 }
 
 const payOf = j => payOfJob(j, salaries);
