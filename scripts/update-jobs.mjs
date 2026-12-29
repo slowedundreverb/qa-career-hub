@@ -202,14 +202,14 @@ const countryPatterns = [
   ['Vietnam', /\b(?:vietnam|viet nam|ho chi minh|hanoi|da nang)\b/i],
   ['Philippines', /\b(?:philippines|manila|quezon city|cebu|makati|taguig)\b/i],
   ['United States', /\b(?:united states|usa|u\.s\.|new york|california|san francisco|seattle|boston|austin|chicago|denver|miami|atlanta|arizona|south carolina|tempe|menlo park|columbus|san jose,? ca)\b/i],
-  ['United Kingdom', /\b(?:united kingdom|uk|london|manchester|edinburgh|belfast)\b/i],
+  ['United Kingdom', /\b(?:united kingdom|northern ireland|uk|london|manchester|edinburgh|belfast)\b/i],
   ['Canada', /\b(?:canada|toronto|vancouver|montreal|ottawa|calgary)\b/i],
   ['Germany', /\b(?:germany|berlin|munich|hamburg|frankfurt|cologne)\b/i],
   ['Spain', /\b(?:spain|madrid|barcelona|valencia|malaga)\b/i],
   ['Netherlands', /\b(?:netherlands|amsterdam|rotterdam|utrecht)\b/i],
   ['Italy', /\b(?:italy|milan|rome|turin)\b/i],
   ['France', /\b(?:france|paris|rennes|lyon|marseille)\b/i],
-  ['Ireland', /\b(?:ireland|dublin|cork|\birl\b)\b/i],
+  ['Ireland', /\b(?:(?<!northern )ireland|dublin|cork|\birl\b)\b/i],
   ['Poland', /\b(?:poland|warsaw|krakow|kraków|wroclaw|wrocław|gdansk|gdańsk)\b/i],
   ['Portugal', /\b(?:portugal|lisbon|porto)\b/i],
   ['Estonia', /\b(?:estonia|tallinn|tartu)\b/i],
@@ -237,6 +237,7 @@ const countryPatterns = [
   ['Singapore', /\b(?:singapore)\b/i],
   ['Malaysia', /\b(?:malaysia|kuala lumpur|\bmys\b)\b/i],
   ['Hong Kong', /\b(?:hong kong)\b/i],
+  ['South Korea', /\b(?:south korea|seoul)\b/i],
   ['Japan', /\b(?:japan|tokyo|osaka)\b/i],
   ['Taiwan', /\b(?:taiwan|taipei)\b/i],
   ['Thailand', /\b(?:thailand|bangkok)\b/i],
@@ -459,23 +460,45 @@ export function pageJobTitle(html) {
       }
     } catch {}
   }
-  const h1=strip(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
+  const h1=strip(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
   const og=strip(html.match(/<meta\b[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["']([^"']+)["']/i)?.[1]||'');
   const title=strip(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').split(/\s+[|–—-]\s+/)[0];
   return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||'';
 }
 
-// The place a vacancy page states under "Location" (and "Country"); only one in a known country counts, so menu items do not, nor do country pickers.
-export function statedPlace(html) {
-  const blocks=html.replace(/<(script|style|noscript|select)\b[^>]*>[\s\S]*?<\/\1>/gi,'').split(/<[^>]+>/).map(strip).filter(Boolean);
+// A text that is only a place: some part of it is a known country or city in full, so "STREAMWIDE Romania" is not one.
+const isPlace=text=>/^\p{Lu}/u.test(text)&&text.length<=80&&text.split(/\s*[,/]\s*|\s+[–—-]\s+/).some(part=>countryPatterns.some(([,pattern])=>{
+  const found=part.match(pattern);
+  return found?.index===0&&/^(?:$| (?:and|or|of|city|area|metropolitan|region)\b)/i.test(part.slice(found[0].length));
+}));
+
+const department=/^(?:software )?(?:qa|quality(?: assurance| engineering)?|testing)$/i;
+// The place written between the vacancy title and its description, as in "Test Engineer · Full time · Huskvarna, Sweden".
+function placeNearTitle(blocks,title) {
+  for(const [i,block] of blocks.entries()){
+    if(!title||block.toLowerCase()!==title.toLowerCase()) continue;
+    const near=blocks.slice(i+1,i+7);
+    const end=near.findIndex(text=>text.length>80||(qa.test(text)&&!department.test(text)&&text.toLowerCase()!==title.toLowerCase())); // the description or another vacancy
+    const places=(end<0?near:near.slice(0,end)).join('\n').replace(/,\n[,\s]*/g,', ').split(/\n|\s*[·•|]\s*/).filter(isPlace);
+    const countries=places.map(countryOf);
+    if(!places.length||new Set(countries).size>2) continue; // three countries in a row are a country picker
+    const [first,second]=places;
+    return second&&first===countries[0]&&countries[1]===first&&second!==first?`${second}, ${first}`:first;
+  }
+  return '';
+}
+
+// The place a vacancy page states under "Location" (and "Country"), else next to its title; only one in a known country counts, so menu items do not, nor do country pickers.
+export function statedPlace(html,title='') {
+  const blocks=html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(head|title|script|style|noscript|select)\b[^>]*>[\s\S]*?<\/\1>/gi,'').split(/<[^>]+>/).map(strip).filter(Boolean);
   const after=label=>blocks.flatMap((text,i)=>{
     const found=text.match(label);
     return found?[strip(found[1]||blocks[i+1]).replace(/^[\s:·—–-]+|[\s.]+$/g,'')]:[];
   });
   const known=place=>countryPatterns.find(([,pattern])=>pattern.test(place))?.[0];
   const country=after(/^country\s*(?::\s*(.*))?$/i).find(known);
-  return after(/^(?:job |work )?locations?\s*(?::\s*(.*))?$/i).map(place=>
-    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(known)||'';
+  return after(/^(?:job |work )?location(?:s|\(s\))?\s*(?::\s*(.*))?$/i).map(place=>
+    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(known)||placeNearTitle(blocks,title);
 }
 
 async function verifyDiscoveredJobs(rows,source) {
@@ -485,12 +508,13 @@ async function verifyDiscoveredJobs(rows,source) {
       const verifiedTitle=pageJobTitle(page.text);
       if(!verifiedTitle) return null;
       if(/\bjob description\b/i.test(verifiedTitle)) return null; // a recruiter's template article ("QA engineer job description."), not a vacancy
-      const structuredJobs=jsonLdJobs(page.text,source,page.url);
+      const place=statedPlace(page.text,verifiedTitle); // source.location is the company's home, not the job's place
+      const structuredJobs=jsonLdJobs(page.text,place?{...source,location:place}:source,page.url);
       const structured=structuredJobs.find(job=>job.url===page.url)||structuredJobs[0];
       const pageSalary=()=>parseSalaryText(strip(page.text));
       if(structured) return {...structured,id:row.id,source:'Official career page · verified structured job',salary:structured.salary||pageSalary()};
       const description=strip(page.text).slice(0,4000);
-      const location=(row.location===source.location&&statedPlace(page.text))||row.location; // source.location is the company's home, not the job's place
+      const location=(row.location===source.location&&place)||row.location;
       return toJob(source,{...row,id:row.id,location,title:verifiedTitle,description,url:page.url,sourceLabel:'Official career page · verified job',salary:pageSalary()});
     } catch {
       return row;

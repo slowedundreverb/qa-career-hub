@@ -36,11 +36,35 @@ test('a vacancy page says where the job is', () => {
   assert.equal(statedPlace('<b>Locations</b> : Orlando, Florida, United States of America<br>'), 'Orlando, Florida, United States of America');
   assert.equal(statedPlace('<p>Location: Ho Chi Minh, Vietnam</p>'), 'Ho Chi Minh, Vietnam');
   assert.equal(statedPlace('<b>Location</b><i>· Warsaw, Poland</i>'), 'Warsaw, Poland');
+  assert.equal(statedPlace('<b>Location(s)</b><p>Athens - Attikí - Greece</p>'), 'Athens - Attikí - Greece'); // Siemens
   // Menus and country pickers are not places.
   assert.equal(statedPlace('<a>Locations</a><a>Insights</a><label>Country</label><select><option>Peru</option><option>Poland</option></select>'), '');
   assert.equal(statedPlace('<b>Location</b><i>Ho Chi Minh, Vietnam</i><b>Country</b><li>Australia</li>'), 'Ho Chi Minh, Vietnam');
   // A menu above the vacancy does not hide its place.
   assert.equal(statedPlace('<a>Locations</a><a>About us</a><b>Location:</b><span>Columbia, Maryland, United States</span>'), 'Columbia, Maryland, United States');
+});
+
+test('a place next to the vacancy title counts without a label', () => {
+  const near = (...blocks) => statedPlace(`<title>QA Engineer</title><a>Germany</a><h1>QA Engineer</h1>${blocks.map(text => `<p>${text}</p>`).join('')}`, 'QA Engineer');
+  assert.equal(near('Huskvarna, ', ', Sweden', 'Closing date: 12&#xA0;January'), 'Huskvarna, Sweden'); // Saab
+  assert.equal(near('Austria', 'Graz, Vienna', 'Full time'), 'Graz, Vienna, Austria'); // QESTIT
+  assert.equal(near('Regular', '&middot;', 'Poland/Warsaw'), 'Poland/Warsaw'); // Plan A
+  assert.equal(near('Employment · Stockholm, Sweden'), 'Stockholm, Sweden'); // Functional Software
+  assert.equal(near('Full Time', 'Engineering', 'Budapest', 'Senior'), 'Budapest'); // Quanloop
+  assert.equal(countryOf(near('Cardiff,', 'United Kingdom of Great Britain and Northern Ireland')), 'United Kingdom');
+  assert.equal(near('QA', 'South Korea, Seoul'), 'South Korea, Seoul'); // Global-e: the department is not another vacancy
+  // Company names, sentences and anything past the start of the description are not the job's place.
+  assert.equal(near('Siemens Industry Software (India) Private Limited', 'STREAMWIDE Romania'), '');
+  assert.equal(near('to join our team in La Spezia, Italy'), '');
+  assert.equal(near('We are looking for an experienced engineer who will own the quality of our product.', 'Germany'), '');
+  // Neither is the place of another vacancy, nor a list of countries.
+  assert.equal(near('Apply now', 'Test Lead', 'Berlin'), '');
+  assert.equal(near('Germany', 'France', 'Spain', 'Italy'), '');
+  assert.equal(statedPlace('<h1>Open positions</h1><p>Berlin</p>', 'QA Engineer'), '');
+});
+
+test('the title is not taken from a script that builds the page', () => {
+  assert.equal(pageJobTitle('<script>/* first <h1>-Element */ const h1 = "test engineer";</script><h1>Test Engineer (uvGE)</h1>'), 'Test Engineer (uvGE)');
 });
 
 test('San Jose in California is not in Costa Rica', () => {
