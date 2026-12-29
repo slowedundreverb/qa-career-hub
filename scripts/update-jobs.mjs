@@ -3,12 +3,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
 import { jobs as previousJobs, jobMeta as previousMeta } from '../src/data/jobs.js';
+import { linkedinChecks } from '../src/data/linkedin-checks.js';
 import { cachedJobs, cardsOfOthers, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, missingFromSiteMap, siteMapPaths, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { codeName, countriesIn, countryOf, isPlace, regionOf } from './lib/country.mjs';
+import { checkLinkedin, linkedinId, linkedinState } from './lib/linkedin-checks.mjs';
 import { paced } from './lib/pace.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
@@ -484,6 +486,8 @@ export async function cardsOfFailed(source,previous=previousJobs) {
   return [...cachedJobs(source,previous).filter(job=>!job.source.startsWith('Official career page · ')),...await stillOpen([],source,previous)];
 }
 
+const askLinkedin=url=>fetchText(url,{timeout:12000,retries:0}).then(page=>linkedinState(page.text),error=>/^(?:404|410)\b/.test(error.message)?'closed':null);
+
 async function probeUrl(url,{timeout=12000}={}) {
   try {
     const response=await fetch(url,{
@@ -742,6 +746,10 @@ export async function collectJobs({only=null}={}) {
   const unknown=(only||[]).filter(name=>!effectiveSources.some(source=>source.company.toLowerCase()===name.toLowerCase()));
   if(unknown.length) throw new Error(`Нет такой компании: ${unknown.join('; ')}`);
   const others=chosen?cardsOfOthers(effectiveSources,previousJobs):[];
+  // The LinkedIn vacancies on the site are checked while the sources are read, so the run takes no longer.
+  const evidence=new Map(careerSources.filter(source=>source.evidence?.linkedinJob).map(({company,evidence:{linkedinJob,publishedAt}})=>[company,{id:linkedinId(linkedinJob),url:linkedinJob.split('?')[0],publishedAt}]));
+  let reading=true;
+  const checking=only?linkedinChecks:checkLinkedin(previousJobs.filter(job=>job.id.startsWith('linkedin-evidence-')).flatMap(job=>evidence.get(job.company)||[]),linkedinChecks,{ask:askLinkedin,go:()=>reading});
 
   // Источники независимы, но ограничиваем параллельность, чтобы не терять ответы из-за перегрузки соединений.
   const sourceResults=await mapWithConcurrency(effectiveSources,40,async source=>{
@@ -789,6 +797,8 @@ export async function collectJobs({only=null}={}) {
   }
 
   all.push(...others);
+  reading=false;
+  const checks=await checking;
   logTime('Источники прочитаны');
 
   let linkedinJobs=[];let linkedinConnected=false;
@@ -803,7 +813,7 @@ export async function collectJobs({only=null}={}) {
       const region=regionOf(country);
       return {...job,country,region:region==='Other'?job.region:region,publishedAt:publishedDate(job.publishedAt)};
     })
-    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&!listingTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(job.id.startsWith('linkedin-evidence-')?postedWithin(job.publishedAt,30):!linksToExcluded(job.url,job.location))) // also checks cached copies and LinkedIn evidence, which skip the source filter
+    .filter(job=>!isExcludedCountry(job.country)&&!auditTitle.test(job.title)&&!listingTitle.test(job.title)&&qa.test(job.title)&&!factoryQuality(job.title)&&(job.id.startsWith('linkedin-evidence-')?postedWithin(job.publishedAt,30)&&checks[evidence.get(job.company)?.id]!=='closed':!linksToExcluded(job.url,job.location))) // also checks cached copies and LinkedIn evidence, which skip the source filter
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
@@ -823,13 +833,15 @@ export async function collectJobs({only=null}={}) {
   const validJobLinks=report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length;
   const linkStatus=` Vacancy URL: ${validJobLinks}/${jobs.length}.`;
   const meta=only?previousMeta:{generatedAt:report.generatedAt,linkedinConnected,coveredCompanies,message:`Проверены официальные ATS и career-страницы: ${report.sources.filter(x=>x.status==='ok').length}/${effectiveSources.length}.${linkStatus} Ошибки не остановили остальные источники.`};
-  return {jobs,linkedinJobs,meta,report};
+  const recent=new Set([...evidence.values()].filter(({publishedAt})=>postedWithin(publishedAt,30)).map(({id})=>id)); // older ones are off the site anyway
+  return {jobs,linkedinJobs,meta,report,linkedinChecks:Object.fromEntries(Object.entries(checks).filter(([id])=>recent.has(id)))};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===scriptPath){
   const only=process.argv.find(arg=>arg.startsWith('--only='))?.slice(7).split(';').map(name=>name.trim()).filter(Boolean);
   const result=await collectJobs({only:only?.length?only:null});
   await writeFile(resolve(root,'src/data/jobs.js'),`// Автоматически создано scripts/update-jobs.mjs\nexport const jobs = ${JSON.stringify(result.jobs,null,2)};\nexport const linkedinJobs = ${JSON.stringify(result.linkedinJobs,null,2)};\nexport const jobMeta = ${JSON.stringify(result.meta,null,2)};\n`);
+  await writeFile(resolve(root,'src/data/linkedin-checks.js'),`// Автоматически создано scripts/update-jobs.mjs: номер вакансии LinkedIn → closed или день, когда она последний раз была открыта\nexport const linkedinChecks = ${JSON.stringify(result.linkedinChecks,null,2)};\n`);
   await writeFile(resolve(root,'update-report.json'),JSON.stringify(result.report,null,2));
   console.log(`\nГотово: ${result.jobs.length} активных QA-вакансий. LinkedIn API: ${result.meta.linkedinConnected?'подключён':'не подключён'}.`);
 }
