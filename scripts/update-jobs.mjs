@@ -445,7 +445,11 @@ function discoveredJobs(html,pageUrl,source) {
   return [...new Map(rows.map(row=>[row.url,row])).values()];
 }
 
-export function pageJobTitle(html) {
+// "QA Engineer Career Path", "How to become a test engineer": articles and landing pages, not vacancies. Only the part before the site name counts.
+export const articleTitle=/^(?:how to|life (?:at|in)|meet|join|offres d['’]emploi|משרות)\s|^(?:(?!\s[|–—-]\s).)*\b(?:job description|career path|careers|testing company|(?<=\w )is)\b/i;
+
+// `listed` is the title in the list that led here, for a page headed only by its category ("Testing").
+export function pageJobTitle(html,listed='') {
   const jsonTitles=[];
   for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
     try {
@@ -463,7 +467,7 @@ export function pageJobTitle(html) {
   const h1=strip(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');
   const og=strip(html.match(/<meta\b[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["']([^"']+)["']/i)?.[1]||'');
   const title=strip(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').split(/\s+[|–—-]\s+/)[0];
-  return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||'';
+  return [...jsonTitles,h1,og,title].find(value=>qa.test(value))||(listed&&statedPlace(html)&&strip(html).toLowerCase().includes(listed.toLowerCase())?listed:'');
 }
 
 // A text that is only a place: some part of it is a known country or city in full, so "STREAMWIDE Romania" is not one.
@@ -498,16 +502,15 @@ export function statedPlace(html,title='') {
   const known=place=>countryPatterns.find(([,pattern])=>pattern.test(place))?.[0];
   const country=after(/^country\s*(?::\s*(.*))?$/i).find(known);
   return after(/^(?:job |work )?location(?:s|\(s\))?\s*(?::\s*(.*))?$/i).map(place=>
-    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(known)||placeNearTitle(blocks,title);
+    !country||place.includes(country)||(known(place)&&known(place)!==known(country))?place:`${place}, ${country}`).find(place=>place.length<=120&&known(place))||placeNearTitle(blocks,title);
 }
 
 async function verifyDiscoveredJobs(rows,source) {
   const verified=await mapWithConcurrency(rows.slice(0,40),4,async row=>{
     try {
       const page=await fetchText(row.url,{timeout:14000});
-      const verifiedTitle=pageJobTitle(page.text);
-      if(!verifiedTitle) return null;
-      if(/\bjob description\b/i.test(verifiedTitle)) return null; // a recruiter's template article ("QA engineer job description."), not a vacancy
+      const verifiedTitle=pageJobTitle(page.text,row.title);
+      if(!verifiedTitle||articleTitle.test(verifiedTitle)) return null;
       const place=statedPlace(page.text,verifiedTitle); // source.location is the company's home, not the job's place
       const structuredJobs=jsonLdJobs(page.text,place?{...source,location:place}:source,page.url);
       const structured=structuredJobs.find(job=>job.url===page.url)||structuredJobs[0];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { countryOf, fetchText, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
+import { articleTitle, countryOf, fetchText, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -37,6 +37,7 @@ test('a vacancy page says where the job is', () => {
   assert.equal(statedPlace('<p>Location: Ho Chi Minh, Vietnam</p>'), 'Ho Chi Minh, Vietnam');
   assert.equal(statedPlace('<b>Location</b><i>· Warsaw, Poland</i>'), 'Warsaw, Poland');
   assert.equal(statedPlace('<b>Location(s)</b><p>Athens - Attikí - Greece</p>'), 'Athens - Attikí - Greece'); // Siemens
+  assert.equal(statedPlace(`<p>Location: Lodz, PolandJob ID: R0123915 ${'Profession Engineering '.repeat(6)}</p>`), ''); // a whole advert after the label
   // Menus and country pickers are not places.
   assert.equal(statedPlace('<a>Locations</a><a>Insights</a><label>Country</label><select><option>Peru</option><option>Poland</option></select>'), '');
   assert.equal(statedPlace('<b>Location</b><i>Ho Chi Minh, Vietnam</i><b>Country</b><li>Australia</li>'), 'Ho Chi Minh, Vietnam');
@@ -65,6 +66,19 @@ test('a place next to the vacancy title counts without a label', () => {
 
 test('the title is not taken from a script that builds the page', () => {
   assert.equal(pageJobTitle('<script>/* first <h1>-Element */ const h1 = "test engineer";</script><h1>Test Engineer (uvGE)</h1>'), 'Test Engineer (uvGE)');
+});
+
+test('a vacancy page headed by its category keeps the title from the list', () => {
+  const page = '<h1>Testing</h1><p>Location: London, Greater London</p><p>We are looking for a Full Stack QA Engineer.</p>'; // Miller Maxwell
+  assert.equal(pageJobTitle(page, 'Full Stack QA Engineer'), 'Full Stack QA Engineer');
+  assert.equal(pageJobTitle(page, 'Test Lead'), '');
+  assert.equal(pageJobTitle('<a>Quality Assurance</a><h1>Our services</h1>', 'Quality Assurance'), '');
+});
+
+test('articles and landing pages are not vacancies', () => {
+  for (const title of ['QA Engineer Career Path', 'QA engineer job description.', 'How to become a space test engineer in the UK', 'Life in quality assurance', 'Meet Victoria, Senior Security Test Engineer and avid reader',
+    'Playtika QA Careers: Ensure Excellence in Gaming', 'Pure-play USA Software Testing Company | Professional QA Services Agency', 'QA is the whole job here.', "Offres d'emploi QA Engineer", 'משרות QA ידני']) assert.ok(articleTitle.test(title), title);
+  for (const title of ['Senior Quality Assurance | Acme Careers', 'QA Engineer for a product company', "We're Hiring a QA Engineer (AI)", 'Quality Assurance (Sénior)', 'IS QA Lead']) assert.ok(!articleTitle.test(title), title);
 });
 
 test('San Jose in California is not in Costa Rica', () => {
