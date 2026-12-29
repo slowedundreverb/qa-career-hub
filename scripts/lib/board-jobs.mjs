@@ -7,9 +7,10 @@ const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
 
 // Yesterday's cards kept when a source fails: the board's cards carry their employers' names, so they are found by id;
 // an employer's failed page never brings back the board's copy of its ad. A source silent for 14 days loses its cards.
-export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 14, now) && (source.type === 'ergodotisi'
-  ? fromBoard(j)
-  : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase()));
+const readFrom = (source, j) => source.type === 'ergodotisi' ? fromBoard(j) : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase();
+export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 14, now) && readFrom(source, j));
+// A quick run reads only some sources: the cards of all others stay as they are.
+export const cardsOfOthers = (sources, previous) => previous.filter(j => !sources.some(source => readFrom(source, j)));
 
 // A vacancy on both the employer's own page and ergodotisi stays once, as the employer's, with the board's salary when it states none.
 // shortcut: that salary is then counted twice in the estimates (vacancy + ergodotisi collectors); rare, revisit if such pairs grow.

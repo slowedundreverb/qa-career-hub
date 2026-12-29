@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { countryOf } from './lib/country.mjs';
-import { articleTitle, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
+import { articleTitle, collectJobs, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -150,4 +150,8 @@ test('a vacancy the bot did not meet again stays while its page shows it open', 
   assert.deepEqual(kept.map(j => j.url.replace(site, '')), ['/open', '/valid', '/refused']); // a refusal says nothing, the 14 days go on
   assert.deepEqual(kept.map(j => [j.company, j.location, j.lastChecked]), kept.map(() => ['Acme', 'Lyon, France', previous[0].lastChecked]));
   assert.ok(!opened.some(path => ['/found', '/old', '/board', '/evidence'].includes(path)), opened.join(' '));
+});
+
+test('a quick run stops at a company it does not know', async () => {
+  await assert.rejects(collectJobs({ only: ['Siemens', 'Simens'] }), /Simens/);
 });

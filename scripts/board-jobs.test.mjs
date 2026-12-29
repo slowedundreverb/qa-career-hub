@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedJobs, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
+import { cachedJobs, cardsOfOthers, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 
 const salary = { min: 52100, max: 66100, currency: 'EUR', period: 'year' };
 const own = { id: 'career-https-libertex-com', company: 'Libertex Europe', title: 'System Quality Assurance Tester', url: 'https://libertex.com/', salary: null };
@@ -77,4 +77,12 @@ test('cards whose city is unknown are never taken for one vacancy', () => {
   const qestit = ['at', 'de', 'ch'].map(url => ({ company: 'QESTIT', title: 'Test Engineer', location: 'Stockholm, Sweden', url }));
   assert.equal(newestOfSame(qestit, new Map([['qestit', 'Stockholm, Sweden']])).length, 3);
   assert.equal(newestOfSame(qestit, new Map([['qestit', 'Malmo, Sweden']])).length, 1);
+});
+
+test('a quick run of chosen companies leaves the cards of all others as they are', () => {
+  const siemens = { id: 'career-1', company: 'Siemens' };
+  const old = { id: 'career-2', company: 'RINA', lastChecked: '2020-01-01' };
+  const board = { id: 'ergodotisi-3', company: 'Siemens' }; // the job board's own card, read from another source
+  assert.deepEqual(cardsOfOthers([{ type: 'career', company: 'SIEMENS' }], [siemens, old, board]), [old, board]);
+  assert.deepEqual(cardsOfOthers([{ type: 'ergodotisi', company: 'ergodotisi.com' }], [siemens, old, board]), [siemens, old]);
 });

@@ -2,8 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { companies } from '../src/data/companies.js';
-import { jobs as previousJobs } from '../src/data/jobs.js';
-import { cachedJobs, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
+import { jobs as previousJobs, jobMeta as previousMeta } from '../src/data/jobs.js';
+import { cachedJobs, cardsOfOthers, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
 import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
@@ -715,17 +715,24 @@ async function fetchSource(source) {
   });
 }
 
-export async function collectJobs({checkCompanies=false}={}) {
-  const report={generatedAt:new Date().toISOString(),sources:[],companies:[],errors:[]};
+// only: a quick run that reads just these companies. The cards of all others go through the same rules, without any request.
+export async function collectJobs({checkLinks=false,only=null}={}) {
+  const report={generatedAt:new Date().toISOString(),sources:[],errors:[]};
   const all=[];
+  const started=Date.now();
+  const logTime=step=>console.log(`${step}: ${Math.round((Date.now()-started)/1000)} s from the start`);
   const configuredCompanies=new Set(sources.map(source=>source.company.toLowerCase()));
   const careerSources=companies
     .filter(company=>!configuredCompanies.has(company.name.toLowerCase()))
     .map(company=>({type:'career',company:company.name,industry:company.industry,url:company.careerUrl,location:[company.city,company.country].filter(Boolean).join(', '),discovery:company.discovery,evidence:company.linkedinEvidence}));
-  const effectiveSources=[...sources,...careerSources];
+  const chosen=only&&new Set(only.map(name=>name.toLowerCase()));
+  const effectiveSources=[...sources,...careerSources].filter(source=>!chosen||chosen.has(source.company.toLowerCase()));
+  const unknown=(only||[]).filter(name=>!effectiveSources.some(source=>source.company.toLowerCase()===name.toLowerCase()));
+  if(unknown.length) throw new Error(`Нет такой компании: ${unknown.join('; ')}`);
+  const others=chosen?cardsOfOthers(effectiveSources,previousJobs):[];
 
   // Источники независимы, но ограничиваем параллельность, чтобы не терять ответы из-за перегрузки соединений.
-  const sourceResults=await mapWithConcurrency(effectiveSources,10,async source=>{
+  const sourceResults=await mapWithConcurrency(effectiveSources,40,async source=>{
     try {
       const rows=await fetchSource(source);
       const accepted=rows.filter(j=>(!source.locationPattern||source.locationPattern.test(j.location))
@@ -769,6 +776,9 @@ export async function collectJobs({checkCompanies=false}={}) {
     console.log(`✓ ${result.source.company}: ${result.accepted.length}/${result.rows.length}`);
   }
 
+  all.push(...others);
+  logTime('Источники прочитаны');
+
   let linkedinJobs=[];let linkedinConnected=false;
   if(process.env.LINKEDIN_API_URL&&process.env.LINKEDIN_API_TOKEN){
     try{const data=await fetchJSON(process.env.LINKEDIN_API_URL,{authorization:`Bearer ${process.env.LINKEDIN_API_TOKEN}`});linkedinJobs=(Array.isArray(data)?data:data.jobs||[]).slice(0,10);linkedinConnected=true;}
@@ -785,8 +795,9 @@ export async function collectJobs({checkCompanies=false}={}) {
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
-  if(checkCompanies){
-    report.jobLinks=await mapWithConcurrency(jobs,12,async job=>({
+  if(checkLinks){
+    const unread=new Set(others.map(job=>job.id));
+    report.jobLinks=await mapWithConcurrency(jobs.filter(job=>!unread.has(job.id)),40,async job=>({
       id:job.id,
       company:job.company,
       title:job.title,
@@ -795,32 +806,19 @@ export async function collectJobs({checkCompanies=false}={}) {
     }));
     const inactiveLinks=new Set(report.jobLinks.filter(link=>link.status==='broken').map(link=>link.id));
     jobs=jobs.filter(job=>!inactiveLinks.has(job.id));
+    logTime('Ссылки проверены');
   }
   jobs=newestOfSame(jobs,new Map(careerSources.map(source=>[source.company.toLowerCase(),source.location]))); // after the link check, so a dead link never hides its working copy
-  if(checkCompanies){
-    const counts=jobs.reduce((result,job)=>{
-      const key=job.company.toLowerCase();
-      result.set(key,(result.get(key)||0)+1);
-      return result;
-    },new Map());
-    report.companies=await mapWithConcurrency(companies,10,async company=>({
-      name:company.name,
-      url:company.careerUrl,
-      vacancyCount:counts.get(company.name.toLowerCase())||0,
-      ...(await probeUrl(company.careerUrl))
-    }));
-  }
-
-  const validCareerLinks=checkCompanies?report.companies.filter(x=>['reachable','protected'].includes(x.status)).length:0;
   const shown=new Set(jobs.map(job=>job.id));
-  const validJobLinks=checkCompanies?report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length:0;
-  const companyStatus=checkCompanies?` Career URL: ${validCareerLinks}/${companies.length}. Vacancy URL: ${validJobLinks}/${jobs.length}.`:'';
-  const meta={generatedAt:report.generatedAt,linkedinConnected,coveredCompanies,message:`Проверены официальные ATS и career-страницы: ${report.sources.filter(x=>x.status==='ok').length}/${effectiveSources.length}.${companyStatus} Ошибки не остановили остальные источники.`};
+  const validJobLinks=checkLinks?report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length:0;
+  const linkStatus=checkLinks?` Vacancy URL: ${validJobLinks}/${jobs.length}.`:'';
+  const meta=only?previousMeta:{generatedAt:report.generatedAt,linkedinConnected,coveredCompanies,message:`Проверены официальные ATS и career-страницы: ${report.sources.filter(x=>x.status==='ok').length}/${effectiveSources.length}.${linkStatus} Ошибки не остановили остальные источники.`};
   return {jobs,linkedinJobs,meta,report};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===scriptPath){
-  const result=await collectJobs({checkCompanies:true});
+  const only=process.argv.find(arg=>arg.startsWith('--only='))?.slice(7).split(';').map(name=>name.trim()).filter(Boolean);
+  const result=await collectJobs({checkLinks:true,only:only?.length?only:null});
   await writeFile(resolve(root,'src/data/jobs.js'),`// Автоматически создано scripts/update-jobs.mjs\nexport const jobs = ${JSON.stringify(result.jobs,null,2)};\nexport const linkedinJobs = ${JSON.stringify(result.linkedinJobs,null,2)};\nexport const jobMeta = ${JSON.stringify(result.meta,null,2)};\n`);
   await writeFile(resolve(root,'update-report.json'),JSON.stringify(result.report,null,2));
   console.log(`\nГотово: ${result.jobs.length} активных QA-вакансий. LinkedIn API: ${result.meta.linkedinConnected?'подключён':'не подключён'}.`);

@@ -9,6 +9,9 @@ on:
         type: boolean
         default: false
         description: 'Принять новые цифры зарплат'
+      only:
+        type: string
+        description: 'Быстрый прогон: только эти компании, через точку с запятой'
 
 permissions:
   contents: write
@@ -26,6 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.ref }} # the newest commit: a run that waited in the queue would otherwise start from old data
       - uses: pnpm/action-setup@v4
         with:
           version: 10
@@ -36,6 +40,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Discover companies from public LinkedIn searches
+        if: ${{ !inputs.only }}
         run: npm run discover:linkedin -- --write
       - name: Checkout private discovery archive
         uses: actions/checkout@v4
@@ -47,12 +52,16 @@ jobs:
         env:
           QA_HUB_PRIVATE_ROOT: ${{ github.workspace }}/private-company-log # the ergodotisi job-board parser lives there
           QA_HUB_PUBLIC_ROOT: ${{ github.workspace }} # the parser's modules read this repo's files
-        run: npm run update:jobs
+          ONLY: ${{ inputs.only }}
+        run: npm run update:jobs -- "--only=$ONLY"
       - name: Cache logos for newly discovered companies
+        if: ${{ !inputs.only }}
         run: npm run update:logos
       - name: Audit LinkedIn discoveries against official roles
+        if: ${{ !inputs.only }}
         run: npm run verify:linkedin-discoveries
       - name: Salary estimates
+        if: ${{ !inputs.only }}
         id: salary
         continue-on-error: true
         timeout-minutes: 15
@@ -64,8 +73,10 @@ jobs:
           SALARY_PUBLISH: '1' # the user approved the numbers on 2026-12-20
         run: node private-company-log/salary/src/run.ts
       - name: Build private daily archive
+        if: ${{ !inputs.only }}
         run: npm run archive:company-discovery -- --output private-company-log
       - name: Publish private daily archive
+        if: ${{ !inputs.only }}
         working-directory: private-company-log
         run: |
           if [ -z "$(git status --porcelain)" ]; then
@@ -93,6 +104,7 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
       - name: Salary health
+        if: ${{ !inputs.only }}
         run: |
           test "${{ steps.salary.outcome }}" = success || { echo "::error::Salary step failed"; exit 1; }
           SALARY_LOGS_DIR=private-company-log/salary/logs node private-company-log/salary/src/gate.ts

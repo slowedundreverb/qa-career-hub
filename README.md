@@ -51,6 +51,8 @@ Workflow [`daily-company-discovery.yml`](.github/workflows/daily-company-discove
 4. **Аудит** найденных компаний — `npm run verify:linkedin-discoveries`
 5. Коммит данных в этот репозиторий и дневной отчёт в приватный архив.
 
+**Быстрый прогон** для проверки читает только названные компании, остальные карточки остаются прежними: `npm run update:jobs -- "--only=Siemens;RINA"` или поле `only` при ручном запуске workflow (без шагов 1, 3, 4 и без зарплат и архива).
+
 ### Поиск новых компаний
 
 [`scripts/discover-linkedin-companies.mjs`](scripts/discover-linkedin-companies.mjs)
