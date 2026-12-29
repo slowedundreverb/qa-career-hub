@@ -16,12 +16,6 @@ const saved = JSON.parse(localStorage.getItem('qa-hub-state') || '{}');
 const learningContentVersion = 'interview-theory-2026-08-09';
 const savedLearningIsCurrent = saved.learningContentVersion === learningContentVersion;
 let versionHistory = { repository: '', commits: [], loading: true };
-const cachedJobs = JSON.parse(sessionStorage.getItem('qa-hub-jobs') || 'null');
-if (cachedJobs?.jobs?.length && new Date(cachedJobs.meta?.generatedAt || 0) > new Date(jobMeta.generatedAt || 0)) {
-  jobs.splice(0, jobs.length, ...cachedJobs.jobs);
-  linkedinJobs.splice(0, linkedinJobs.length, ...(cachedJobs.linkedinJobs || []));
-  Object.assign(jobMeta, cachedJobs.meta);
-}
 const modeFromHash = () => location.hash.includes('versions') ? 'versions' : location.hash.includes('learn') ? 'learn' : location.hash.includes('stats') ? 'stats' : 'jobs';
 const state = {
   mode: modeFromHash(),
@@ -89,11 +83,6 @@ const save = () => localStorage.setItem('qa-hub-state', JSON.stringify({
   locale: state.locale, learningContentVersion
 }));
 const shuffle = arr => [...arr].sort(() => Math.random() - .5);
-const sourceWarning = count => count % 10 === 1 && count % 100 !== 11
-  ? `${count} источник требует перепроверки`
-  : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14)
-    ? `${count} источника требуют перепроверки`
-    : `${count} источников требуют перепроверки`;
 
 async function loadVersionHistory() {
   try {
@@ -490,29 +479,24 @@ function bindJobs() {
   });
 }
 
+// A page opened earlier takes the bot's newest data without a reload; the reading itself is too long for a request (8 minutes).
 async function refreshJobs(){
   const panel=document.querySelector('#settings-vacancies');
   const button=document.querySelector('#settings-refresh-jobs');
   const status=document.querySelector('#settings-update-status');
   if(!panel||!button||!status) return;
-  panel.classList.add('refreshing'); button.disabled=true; status.textContent=state.locale === 'en' ? 'Checking official sources…' : 'Проверяем официальные источники…';
+  panel.classList.add('refreshing'); button.disabled=true; status.textContent=state.locale === 'en' ? 'Loading the latest data…' : 'Загружаем свежие данные…';
   try{
     const previousCount=jobs.length;
-    const response=await fetch(`/api/refresh-jobs?refresh=${Date.now()}`,{method:'POST',cache:'no-store',headers:{'cache-control':'no-cache'}});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error||'Refresh unavailable');
-    if(!Array.isArray(result.jobs)) throw new Error('Invalid refresh response');
-    jobs.splice(0,jobs.length,...result.jobs);
-    linkedinJobs.splice(0,linkedinJobs.length,...(result.linkedinJobs||[]));
-    Object.assign(jobMeta,result.meta||{generatedAt:new Date().toISOString()});
-    sessionStorage.setItem('qa-hub-jobs',JSON.stringify({jobs:result.jobs,linkedinJobs:result.linkedinJobs||[],meta:jobMeta}));
+    const fresh=await import(`./data/jobs.js?refresh=${Date.now()}`);
+    jobs.splice(0,jobs.length,...fresh.jobs);
+    linkedinJobs.splice(0,linkedinJobs.length,...fresh.linkedinJobs);
+    Object.assign(jobMeta,fresh.jobMeta);
     state.settingsOpen=false;
     render();
-    const fxProCount=result.jobs.filter(job=>companyKey(job.company)==='fxpro').length;
-    const delta=result.count-previousCount;
-    toast(state.locale === 'en'
-      ? `Updated: ${result.count} jobs${delta?` (${delta>0?'+':''}${delta})`:''} · FxPro: ${fxProCount}${result.warnings?` · ${result.warnings} sources require review`:''}`
-      : `Обновлено: ${result.count} вакансий${delta?` (${delta>0?'+':''}${delta})`:''} · FxPro: ${fxProCount}${result.warnings?` · ${sourceWarning(result.warnings)}`:''}`);
+    const delta=jobs.length-previousCount;
+    const change=delta?` (${delta>0?'+':''}${delta})`:'';
+    toast(state.locale === 'en' ? `Jobs: ${jobs.length}${change} · checked ${date(jobMeta.generatedAt)}` : `Вакансий: ${jobs.length}${change} · проверены ${date(jobMeta.generatedAt)}`);
   }catch(error){
     console.error('Job refresh failed',error);
     panel.classList.remove('refreshing'); button.disabled=false; status.textContent=state.locale === 'en' ? 'Unable to check the data' : 'Не удалось проверить данные';

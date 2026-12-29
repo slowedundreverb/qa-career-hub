@@ -58,3 +58,32 @@ export function sitemapJobs(xml) {
   if (!urls.size) throw new Error('No vacancies in the sitemap');
   return [...urls].map(url => ({ title: decodeURIComponent(url.split('/').pop()).replace(/-+/g, ' '), url }));
 }
+
+// unescape: unlike decodeURIComponent it never throws on a broken address.
+const pagePath = url => unescape(new URL(url).pathname).toLowerCase().replace(/^\/[a-z]{2}(?:[-_][a-z]{2})?(?=\/)/, '').replace(/\/$/, '');
+
+// Every page a site lists in its maps; empty when they cannot be read whole, for then a missing page proves nothing.
+export async function siteMapPaths(origin, read) {
+  try {
+    const robots = await read(`${origin}/robots.txt`).catch(() => '');
+    const queue = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map(match => match[1]);
+    if (!queue.length) queue.push(`${origin}/sitemap.xml`);
+    const paths = [];
+    for (let maps = 0; queue.length; maps++) {
+      const url = queue.shift();
+      if (maps === 20 || url.endsWith('.gz')) return [];
+      const xml = await read(url);
+      const urls = [...xml.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/g)].map(match => match[1].replaceAll('&amp;', '&'));
+      if (/<sitemapindex/i.test(xml)) queue.push(...urls);
+      else paths.push(...urls.map(pagePath));
+    }
+    return paths;
+  } catch { return []; }
+}
+
+// The map has 10 or more pages with the same kind of address (/jobs/…), but not this one.
+export function missingFromSiteMap(paths, url) {
+  const kind = path => `${path.split('/')[1]} ${path.split('/').length}`;
+  const path = pagePath(url);
+  return !paths.includes(path) && paths.filter(other => kind(other) === kind(path)).length >= 10;
+}

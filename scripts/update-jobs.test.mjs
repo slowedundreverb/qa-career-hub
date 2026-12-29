@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { countryOf } from './lib/country.mjs';
-import { articleTitle, collectJobs, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
+import { articleTitle, cardsOfFailed, collectJobs, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
 
-// Counts the requests a site gets when it answers 429 with these headers.
-async function requestsFor(headers) {
+// Counts the requests a site gets when it answers with these headers.
+async function requestsFor(headers, status = 429) {
   let requests = 0;
-  const server = createServer((_, response) => { requests++; response.writeHead(429, headers).end(); });
+  const server = createServer((_, response) => { requests++; response.writeHead(status, headers).end(); });
   await new Promise(ready => server.listen(0, '127.0.0.1', ready));
   const error = await fetchText(`http://127.0.0.1:${server.address().port}/`).catch(e => e);
   server.close();
@@ -17,6 +17,10 @@ async function requestsFor(headers) {
 test('a bot check is a refusal: no second request, a reason in the log, yesterday\'s cards kept', async () => {
   // retryable must not be false: boardJobs would then read the source as gone and drop its cards.
   assert.deepEqual(await requestsFor({ 'cf-mitigated': 'challenge' }), { requests: 1, message: '429 bot check', retryable: undefined });
+});
+
+test('AWS\'s bot check comes with a success code: it is a refusal too, not a page without vacancies', async () => {
+  assert.deepEqual(await requestsFor({ 'x-amzn-waf-action': 'challenge' }, 202), { requests: 1, message: '202 bot check', retryable: undefined }); // Grid Dynamics
 });
 
 test('a plain 429 is still tried once more', async () => {
@@ -122,13 +126,15 @@ test('a link copied from HTML opens the page, not an error', () => {
 });
 
 test('a vacancy the bot did not meet again stays while its page shows it open', async () => {
-  const posting = validThrough => `<h1>QA Engineer</h1><script type="application/ld+json">{"@type":"Organization","validThrough":"${validThrough}"}</script>`;
+  const apply = '<a href="/form">Apply now</a>';
+  const posting = validThrough => `<h1>QA Engineer</h1>${apply}<script type="application/ld+json">{"@type":"Organization","validThrough":"${validThrough}"}</script>`;
   const pages = {
-    '/open': '<h1>QA Engineer</h1><p>Our software team tests an app.</p>',
+    '/open': `<h1>QA Engineer</h1><p>Our software team tests an app.</p>${apply}`,
+    '/unmarked': '<h1>QA Engineer</h1><p>Our software team tests an app. We review every application.</p>', // nowhere to apply
     '/valid': posting('2099-01-28'),
     '/expired': posting('2026-12-21T00:00'), // Whitehall
-    '/filled': '<h1>QA Engineer</h1><p>This position is no longer active</p><p>Either the position was filled, or the ad has expired.</p>', // VoCoVo
-    '/reused': '<h1>Test Automation Lead</h1>',
+    '/filled': `<h1>QA Engineer</h1>${apply}<p>This position is no longer active</p><p>Either the position was filled, or the ad has expired.</p>`, // VoCoVo
+    '/reused': `<h1>Test Automation Lead</h1>${apply}`,
     '/found': '<h1>QA Engineer</h1>', '/old': '<h1>QA Engineer</h1>', '/board': '<h1>QA Engineer</h1>', '/evidence': '<h1>QA Engineer</h1>'
   };
   const opened = [];
@@ -142,7 +148,7 @@ test('a vacancy the bot did not meet again stays while its page shows it open', 
   const site = `http://127.0.0.1:${server.address().port}`;
   const daysAgo = days => new Date(Date.now() - days * 864e5).toISOString();
   const card = (path, more) => ({ id: `career-${path}`, title: 'QA Engineer', company: 'Acme', location: 'Lyon, France', url: site + path, source: 'Official career page · verified job', lastChecked: daysAgo(3), ...more });
-  const previous = [...['/open', '/valid', '/expired', '/filled', '/reused', '/moved', '/refused', '/found'].map(path => card(path)),
+  const previous = [...['/open', '/unmarked', '/valid', '/expired', '/filled', '/reused', '/moved', '/refused', '/found'].map(path => card(path)),
     card('/old', { lastChecked: daysAgo(15) }), card('/open', { company: 'Other' }),
     card('/board', { source: 'Greenhouse · official ATS' }), card('/evidence', { id: 'linkedin-evidence-acme', source: 'LinkedIn discovery · official company source' })];
   const kept = await stillOpen([{ url: `${site}/found` }], { type: 'career', company: 'Acme', location: 'Paris, France' }, previous);
@@ -150,6 +156,33 @@ test('a vacancy the bot did not meet again stays while its page shows it open', 
   assert.deepEqual(kept.map(j => j.url.replace(site, '')), ['/open', '/valid', '/refused']); // a refusal says nothing, the 14 days go on
   assert.deepEqual(kept.map(j => [j.company, j.location, j.lastChecked]), kept.map(() => ['Acme', 'Lyon, France', previous[0].lastChecked]));
   assert.ok(!opened.some(path => ['/found', '/old', '/board', '/evidence'].includes(path)), opened.join(' '));
+});
+
+test('a vacancy gone from the company\'s own site map is closed, even if its page still opens', async t => {
+  const others = Array.from({ length: 12 }, (_, n) => `/en/jobs/tester-${n}`);
+  const xml = paths => `<urlset>${paths.map(path => `<url><loc>${site}${path}</loc></url>`).join('')}</urlset>`;
+  const answers = { '/robots.txt': () => `User-agent: *\nSitemap: ${site}/index.xml`, '/index.xml': () => `<sitemapindex><sitemap><loc>${site}/jobs.xml</loc></sitemap></sitemapindex>`, '/jobs.xml': () => xml([...others, '/en/jobs/QA,%20Lead/']) };
+  const server = createServer((request, response) => response.writeHead(200, { 'content-type': 'text/html' }).end(answers[request.url]?.() ?? '<h1>QA Engineer</h1><a href="/form">Apply now</a>'));
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  t.after(() => server.close());
+  const site = `http://127.0.0.1:${server.address().port}`;
+  const card = path => ({ id: `career-${path}`, title: 'QA Engineer', company: 'Acme', location: 'Lyon, France', url: site + path, source: 'Official career page · verified job', lastChecked: new Date().toISOString() });
+  const kept = async () => (await stillOpen([], { type: 'career', company: 'Acme', location: 'Paris, France' }, ['/jobs/qa%2C%20lead', '/jobs/closed', '/careers/2026/other-kind'].map(card))).map(j => j.url.replace(site, ''));
+  assert.deepEqual(await kept(), ['/jobs/qa%2C%20lead', '/careers/2026/other-kind']); // the map lists no pages like the last one, so it says nothing about it
+  delete answers['/jobs.xml']; // the map cannot be read
+  assert.deepEqual(await kept(), ['/jobs/qa%2C%20lead', '/jobs/closed', '/careers/2026/other-kind']);
+});
+
+test('when a career page refuses the bot, its vacancies whose own pages are closed go at once', async t => {
+  const pages = { '/open': '<h1>QA Engineer</h1><a href="/form">Apply now</a>', '/closed': '<h1>QA Engineer</h1><p>This job has expired.</p>' };
+  const server = createServer((request, response) => response.writeHead(pages[request.url] ? 200 : 403, { 'content-type': 'text/html' }).end(pages[request.url]));
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  t.after(() => server.close());
+  const site = `http://127.0.0.1:${server.address().port}`;
+  const card = (path, source) => ({ id: `career-${path}`, title: 'QA Engineer', company: 'Acme', location: 'Lyon, France', url: site + path, source, lastChecked: new Date().toISOString() });
+  const page = 'Official career page · verified job · cached after temporary source error';
+  const cards = [card('/board', 'Greenhouse · official ATS'), card('/open', page), card('/closed', page), card('/refused', page)];
+  assert.deepEqual((await cardsOfFailed({ type: 'career', company: 'Acme', location: 'Paris, France' }, cards)).map(j => j.url.replace(site, '')), ['/board', '/open', '/refused']);
 });
 
 test('a quick run stops at a company it does not know', async () => {

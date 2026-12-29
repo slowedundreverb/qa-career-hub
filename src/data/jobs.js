@@ -1865,6 +1865,31 @@ export const jobs = [
     "country": "Serbia"
   },
   {
+    "id": "career-https-www-griddynamics-com-careers-vacancy-68748",
+    "title": "Senior QA Engineer",
+    "company": "Grid Dynamics",
+    "industry": "IT Services and IT Consulting",
+    "region": "Europe",
+    "location": "London, United Kingdom",
+    "format": "On-site",
+    "level": "Senior",
+    "description": "Senior QA Engineer vacancy at London, United Kingdom | Grid Dynamics | 68748 Skip to content Home Consulting Grid Dynamics Consulting You can’t brute‑force AI into your hardest technology problems and hope something works. Your business needs more than just ex",
+    "requirements": "Senior QA Engineer vacancy at London, United Kingdom | Grid Dynamics | 68748 Skip to content Home Consulting Grid Dynamics Consulting You can’t brute‑force AI into your hardest technology problems and hope something works. Your business needs more than just execution. It needs a disciplined constraints discovery process and stress-tested strategy that ties architecture, processes, customer experience, and engineering directly to revenue. Audit my AI investments All Consulting Operating model How your technology fun",
+    "technologies": [
+      "API",
+      "Mobile",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T17:38:12.241Z",
+    "source": "Official career page · verified job",
+    "url": "https://www.griddynamics.com/careers/vacancy/68748",
+    "status": "active",
+    "salary": null,
+    "matchScore": 89,
+    "country": "United Kingdom"
+  },
+  {
     "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-533021",
     "title": "SW QA Engineer",
     "company": "Siemens",
@@ -4048,87 +4073,6 @@ export const jobs = [
     "country": "Romania"
   },
   {
-    "id": "career-https-joinhyra-com-jobs-automation-software-quality-assurance-engineer-washington-1978ff139069",
-    "title": "Automation Software Quality Assurance Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Washington, Lynnwood, 98037, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automat",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automated test suites, and perform functional, integration, and performance testing across complex systems. You will collaborate closely with engineering, cybersecurity, and product teams to prevent and resolve defects, ensure compliance with strict security and regu",
-    "technologies": [
-      "Selenium",
-      "Postman",
-      "API",
-      "CI/CD",
-      "Cypress"
-    ],
-    "publishedAt": "2026-11-29T02:00:29.031Z",
-    "lastChecked": "2026-12-29T12:13:57.924Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/automation-software-quality-assurance-engineer-washington-1978ff139069",
-    "status": "active",
-    "salary": null,
-    "matchScore": 87,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-automation-software-quality-assurance-engineer-california-445da1553884",
-    "title": "Automation Software Quality Assurance Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, National City, 91950, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automat",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automated test suites, and perform functional, integration, and performance testing across complex systems. You will collaborate closely with engineering, cybersecurity, and product teams to prevent and resolve defects, ensure compliance with strict security and regu",
-    "technologies": [
-      "Selenium",
-      "Postman",
-      "API",
-      "CI/CD",
-      "Cypress"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:57.536Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/automation-software-quality-assurance-engineer-california-445da1553884",
-    "status": "active",
-    "salary": null,
-    "matchScore": 87,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-automation-software-quality-assurance-engineer-colorado-b708579014b7",
-    "title": "Automation Software Quality Assurance Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Colorado, Colorado Springs, 80901, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automat",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos is seeking a Quality Engineer to ensure the reliability and performance of mission-critical IT and software solutions for government and commercial clients. In this role, you will design and execute test strategies, develop automated test suites, and perform functional, integration, and performance testing across complex systems. You will collaborate closely with engineering, cybersecurity, and product teams to prevent and resolve defects, ensure compliance with strict security and regu",
-    "technologies": [
-      "Selenium",
-      "Postman",
-      "API",
-      "CI/CD",
-      "Cypress"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:58.494Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/automation-software-quality-assurance-engineer-colorado-b708579014b7",
-    "status": "active",
-    "salary": null,
-    "matchScore": 87,
-    "country": "United States"
-  },
-  {
     "id": "career-https-career-luxoft-com-jobs-agile-delivery-lead-qa-engineer-31137",
     "title": "Agile Delivery Lead QA Engineer",
     "company": "Luxoft Romania",
@@ -5148,6 +5092,32 @@ export const jobs = [
     "salary": null,
     "matchScore": 84,
     "country": "Cyprus"
+  },
+  {
+    "id": "career-https-www-griddynamics-com-careers-vacancy-62102",
+    "title": "Senior Quality Engineer with Java",
+    "company": "Grid Dynamics",
+    "industry": "IT Services and IT Consulting",
+    "region": "Europe",
+    "location": "London, United Kingdom",
+    "format": "On-site",
+    "level": "Senior",
+    "description": "Senior Quality Engineer with Java vacancy at London, United Kingdom | Grid Dynamics | 62102 Skip to content Home Consulting Grid Dynamics Consulting You can’t brute‑force AI into your hardest technology problems and hope something works. Your business needs mo",
+    "requirements": "Senior Quality Engineer with Java vacancy at London, United Kingdom | Grid Dynamics | 62102 Skip to content Home Consulting Grid Dynamics Consulting You can’t brute‑force AI into your hardest technology problems and hope something works. Your business needs more than just execution. It needs a disciplined constraints discovery process and stress-tested strategy that ties architecture, processes, customer experience, and engineering directly to revenue. Audit my AI investments All Consulting Operating model How your",
+    "technologies": [
+      "Java",
+      "API",
+      "Mobile",
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T17:38:12.275Z",
+    "source": "Official career page · verified job",
+    "url": "https://www.griddynamics.com/careers/vacancy/62102",
+    "status": "active",
+    "salary": null,
+    "matchScore": 83,
+    "country": "United Kingdom"
   },
   {
     "id": "lever-da981b97-477a-4cd6-af88-797c6a7c0ea3",
@@ -9693,34 +9663,6 @@ export const jobs = [
     "country": "United Kingdom"
   },
   {
-    "id": "career-https-jobs-hii-tsd-com-job-columbia-2c-md-software-test-engineer-2c-associate-28engineer-software-quality-1-29-29972-mary-1422995800-",
-    "title": "Software Test Engineer, Associate (Engineer Software Quality 1) - 29972",
-    "company": "Mission Technologies, a division of HII",
-    "industry": "Defense and Space Manufacturing",
-    "region": "USA",
-    "location": "Columbia, MD, Maryland, United States",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "Software Test Engineer, Associate (Engineer Software Quality 1) - 29972 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers ",
-    "requirements": "Software Test Engineer, Associate (Engineer Software Quality 1) - 29972 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our",
-    "technologies": [
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-28T15:18:20.862Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.hii-tsd.com/job/Columbia%2C-MD-Software-Test-Engineer%2C-Associate-%28Engineer-Software-Quality-1%29-29972-Mary/1422995800/",
-    "status": "active",
-    "salary": {
-      "min": 63292,
-      "max": 95000,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 77,
-    "country": "United States"
-  },
-  {
     "id": "lever-855010db-953c-448e-a2b1-8197cd865f11",
     "title": "Integration and Test Engineer",
     "company": "CoreTech Security",
@@ -13353,27 +13295,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 74,
     "country": "Poland"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-quality-quality-assurance-engineer-colorado-e7e21de7ae53",
-    "title": "Software Quality Quality Assurance Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Colorado, Colorado Springs, 80901, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos is seeking a 2nd Shift Quality Engineer to support critical IT and software-intensive programs in national security, health, and engineering. In this role, you will plan, execute, and document quality assurance activities across so",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos is seeking a 2nd Shift Quality Engineer to support critical IT and software-intensive programs in national security, health, and engineering. In this role, you will plan, execute, and document quality assurance activities across software, systems, and integration efforts, ensuring compliance with customer, regulatory, and Leidos standards. You will design test plans, analyze defects, perform root-cause analysis, and drive corrective actions while collaborating closely with cross-functio",
-    "technologies": [],
-    "publishedAt": "2026-11-09T06:02:42.467Z",
-    "lastChecked": "2026-12-29T12:13:59.511Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-quality-quality-assurance-engineer-colorado-e7e21de7ae53",
-    "status": "active",
-    "salary": null,
-    "matchScore": 74,
-    "country": "United States"
   },
   {
     "id": "smartrecruiters-744000168711959",
@@ -21800,6 +21721,62 @@ export const jobs = [
     "country": "United States"
   },
   {
+    "id": "career-https-jobs-hii-tsd-com-job-dayton-wright-patterson-afb-2c-o-rf-test-engineer-2c-rf-systems-28travel-required-29-ohio-1427081500-",
+    "title": "RF Test Engineer, RF Systems (Travel required) *",
+    "company": "Mission Technologies, a division of HII",
+    "industry": "Defense and Space Manufacturing",
+    "region": "USA",
+    "location": "Dayton Wright-Patterson AFB, O, Ohio, United States",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "RF Test Engineer, RF Systems (Travel required) * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Compa",
+    "requirements": "RF Test Engineer, RF Systems (Travel required) * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Transitioning ",
+    "technologies": [
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T17:38:16.358Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.hii-tsd.com/job/Dayton-Wright-Patterson-AFB%2C-O-RF-Test-Engineer%2C-RF-Systems-%28Travel-required%29-Ohio/1427081500/",
+    "status": "active",
+    "salary": {
+      "min": 79315,
+      "max": 113308,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 70,
+    "country": "United States"
+  },
+  {
+    "id": "career-https-jobs-hii-tsd-com-job-pocasset-2c-ma-quality-engineer-3-31623-mass-1461422100-",
+    "title": "Quality Engineer 3 - 31623",
+    "company": "Mission Technologies, a division of HII",
+    "industry": "Defense and Space Manufacturing",
+    "region": "USA",
+    "location": "Pocasset, MA, Massachusetts, United States",
+    "format": "Remote",
+    "level": "Middle",
+    "description": "Quality Engineer 3 - 31623 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STING",
+    "requirements": "Quality Engineer 3 - 31623 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Transitioning Military and Spouses B",
+    "technologies": [
+      "iOS"
+    ],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T17:38:16.212Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.hii-tsd.com/job/Pocasset%2C-MA-Quality-Engineer-3-31623-Mass/1461422100/",
+    "status": "active",
+    "salary": {
+      "min": 85269,
+      "max": 121813,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 70,
+    "country": "United States"
+  },
+  {
     "id": "career-https-jobs-siemens-com-en-us-externaljobs-jobdetail-532451",
     "title": "AIML QA/Test Engineer",
     "company": "Siemens",
@@ -22301,62 +22278,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 70,
     "country": "Austria"
-  },
-  {
-    "id": "career-https-jobs-hii-tsd-com-job-dayton-wright-patterson-afb-2c-o-rf-test-engineer-2c-rf-systems-28travel-required-29-ohio-1427081500-",
-    "title": "RF Test Engineer, RF Systems (Travel required) *",
-    "company": "Mission Technologies, a division of HII",
-    "industry": "Defense and Space Manufacturing",
-    "region": "USA",
-    "location": "Dayton Wright-Patterson AFB, O, Ohio, United States",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "RF Test Engineer, RF Systems (Travel required) * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Compa",
-    "requirements": "RF Test Engineer, RF Systems (Travel required) * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Transitioning ",
-    "technologies": [
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:11:05.303Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.hii-tsd.com/job/Dayton-Wright-Patterson-AFB%2C-O-RF-Test-Engineer%2C-RF-Systems-%28Travel-required%29-Ohio/1427081500/",
-    "status": "active",
-    "salary": {
-      "min": 79315,
-      "max": 113308,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 70,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-jobs-hii-tsd-com-job-pocasset-2c-ma-quality-engineer-3-31623-mass-1461422100-",
-    "title": "Quality Engineer 3 - 31623",
-    "company": "Mission Technologies, a division of HII",
-    "industry": "Defense and Space Manufacturing",
-    "region": "USA",
-    "location": "Pocasset, MA, Massachusetts, United States",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "Quality Engineer 3 - 31623 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STING",
-    "requirements": "Quality Engineer 3 - 31623 Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Transitioning Military and Spouses B",
-    "technologies": [
-      "iOS"
-    ],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:11:05.316Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.hii-tsd.com/job/Pocasset%2C-MA-Quality-Engineer-3-31623-Mass/1461422100/",
-    "status": "active",
-    "salary": {
-      "min": 85269,
-      "max": 121813,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 70,
-    "country": "United States"
   },
   {
     "id": "ashby-cc32dc49-c761-4dce-b617-66b31f5e5f33",
@@ -23192,6 +23113,32 @@ export const jobs = [
     "country": "France"
   },
   {
+    "id": "career-https-jobs-hii-tsd-com-job-dayton-wright-patterson-afb-2c-o-test-engineer-2c-radar-systems-junior-2c-senior-2c-mid-30154-ohio-1427036100-",
+    "title": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 *",
+    "company": "Mission Technologies, a division of HII",
+    "industry": "Defense and Space Manufacturing",
+    "region": "USA",
+    "location": "Dayton Wright-Patterson AFB, O, Ohio, United States",
+    "format": "Remote",
+    "level": "Senior",
+    "description": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, ",
+    "requirements": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Tr",
+    "technologies": [],
+    "publishedAt": null,
+    "lastChecked": "2026-12-29T17:38:16.206Z",
+    "source": "Official career page · verified job",
+    "url": "https://jobs.hii-tsd.com/job/Dayton-Wright-Patterson-AFB%2C-O-Test-Engineer%2C-Radar-Systems-Junior%2C-Senior%2C-Mid-30154-Ohio/1427036100/",
+    "status": "active",
+    "salary": {
+      "min": 61334,
+      "max": 128804,
+      "currency": "USD",
+      "period": "year"
+    },
+    "matchScore": 69,
+    "country": "United States"
+  },
+  {
     "id": "career-https-careers-rina-org-job-la-spezia-junior-site-quality-engineer-19124-1382197455-",
     "title": "Junior Site Quality Engineer",
     "company": "RINA",
@@ -23630,52 +23577,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 69,
     "country": "Sweden"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-code-development-and-test-engineer-florida-8be3eb33e95e",
-    "title": "Code Development and Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Florida, Orlando, 32885, GB",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "FULL_TIME Develop and document code and automated validation scripts for a Department of the Air Force digital infrastructure lab. Test systems from build through service delivery, verify compliance and performance, support network and system configurations, a",
-    "requirements": "FULL_TIME Develop and document code and automated validation scripts for a Department of the Air Force digital infrastructure lab. Test systems from build through service delivery, verify compliance and performance, support network and system configurations, and collaborate with customers and engineering teams. This role is performed on-site in Orlando, Florida. Responsibilities • Develop code for provisioning and rapid deployment of lab systems and connected infrastructure. • Create automated test and validation s",
-    "technologies": [
-      "API"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:57.839Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/code-development-and-test-engineer-florida-8be3eb33e95e",
-    "status": "active",
-    "salary": null,
-    "matchScore": 69,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-code-development-and-test-engineer-florida-189b91f223ea",
-    "title": "Code Development and Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Florida, Kissimmee, 34747, GB",
-    "format": "On-site",
-    "level": "Middle",
-    "description": "FULL_TIME Develop and document code and automated validation scripts for a Department of the Air Force digital infrastructure lab. Test systems from build through service delivery, verify compliance and performance, support network and system configurations, a",
-    "requirements": "FULL_TIME Develop and document code and automated validation scripts for a Department of the Air Force digital infrastructure lab. Test systems from build through service delivery, verify compliance and performance, support network and system configurations, and collaborate with customers and engineering teams. This role is performed on-site in Orlando, Florida. Responsibilities • Develop code for provisioning and rapid deployment of lab systems and connected infrastructure. • Create automated test and validation s",
-    "technologies": [
-      "API"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:58.265Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/code-development-and-test-engineer-florida-189b91f223ea",
-    "status": "active",
-    "salary": null,
-    "matchScore": 69,
-    "country": "United States"
   },
   {
     "id": "teamtailor-https-fortaegis-teamtailor-com-jobs-8227177-qa-test-automation-engineer",
@@ -24711,32 +24612,6 @@ export const jobs = [
     "salary": null,
     "matchScore": 69,
     "country": "United Kingdom"
-  },
-  {
-    "id": "career-https-jobs-hii-tsd-com-job-dayton-wright-patterson-afb-2c-o-test-engineer-2c-radar-systems-junior-2c-senior-2c-mid-30154-ohio-1427036100-",
-    "title": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 *",
-    "company": "Mission Technologies, a division of HII",
-    "industry": "Defense and Space Manufacturing",
-    "region": "USA",
-    "location": "Dayton Wright-Patterson AFB, O, Ohio, United States",
-    "format": "Remote",
-    "level": "Senior",
-    "description": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, ",
-    "requirements": "Test Engineer, Radar Systems - Junior, Senior, Mid - 30154 * Job Details | HII's Mission Technologies division By continuing to use and navigate this website, you are agreeing to the use of cookies. Accept Close Skip to main content Explore Careers Enlighten, an HII Company AUKUS Careers STINGRAI Careers in Europe Cyber & Intelligence Experienced Professionals Military & Veterans Students & Recent Grads Technologists & Engineers Trades & Logistics Search All Openings Join Talent Community Life At HII Our Culture Tr",
-    "technologies": [],
-    "publishedAt": null,
-    "lastChecked": "2026-12-29T15:11:05.459Z",
-    "source": "Official career page · verified job",
-    "url": "https://jobs.hii-tsd.com/job/Dayton-Wright-Patterson-AFB%2C-O-Test-Engineer%2C-Radar-Systems-Junior%2C-Senior%2C-Mid-30154-Ohio/1427036100/",
-    "status": "active",
-    "salary": {
-      "min": 61334,
-      "max": 128804,
-      "currency": "USD",
-      "period": "year"
-    },
-    "matchScore": 69,
-    "country": "United States"
   },
   {
     "id": "lever-b5921aab-02d2-4a62-92ca-f04ac9834e51",
@@ -26589,206 +26464,6 @@ export const jobs = [
       "currency": "USD",
       "period": "year"
     },
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-automation-engineer-california-2d714348fbf2",
-    "title": "Software Test Automation Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, Cardiff By The Sea, 92007, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-03T02:00:49.844Z",
-    "lastChecked": "2026-12-29T12:13:57.030Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-automation-engineer-california-2d714348fbf2",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-automation-engineer-california-9d12be70645f",
-    "title": "Software Test Automation Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, El Cajon, 92019, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-03T02:00:49.844Z",
-    "lastChecked": "2026-12-29T12:13:57.484Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-automation-engineer-california-9d12be70645f",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-automation-engineer-california-2339483a9692",
-    "title": "Software Test Automation Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, La Jolla, 92037, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-03T02:00:49.844Z",
-    "lastChecked": "2026-12-29T12:13:57.170Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-automation-engineer-california-2339483a9692",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-engineer-california-772156d4e889",
-    "title": "Software Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, La Jolla, 92037, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-24T08:40:23.224Z",
-    "lastChecked": "2026-12-29T12:13:58.191Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-engineer-california-772156d4e889",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-engineer-california-189e03326ff0",
-    "title": "Software Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, National City, 91950, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-24T08:40:23.224Z",
-    "lastChecked": "2026-12-29T12:13:58.734Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-engineer-california-189e03326ff0",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-operating-systems-test-engineer-florida-0abf38936edc",
-    "title": "Operating Systems Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Florida, Orlando, 32885, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks an Operating Systems Test Engineer to validate mission-critical IT solutions for government and commercial clients. You will design and execute test plans for operating systems and related software, develop automated and manu",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks an Operating Systems Test Engineer to validate mission-critical IT solutions for government and commercial clients. You will design and execute test plans for operating systems and related software, develop automated and manual tests, and analyze results to ensure reliability, performance, and security. Partnering closely with developers and systems engineers, you'll drive defect resolution, refine test frameworks, and uphold rigorous quality and cybersecurity standards. Join a mi",
-    "technologies": [
-      "Selenium",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:58.901Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/operating-systems-test-engineer-florida-0abf38936edc",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-operating-systems-test-engineer-florida-456d5a0f12d5",
-    "title": "Operating Systems Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "Florida, Winter Garden, 34777, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks an Operating Systems Test Engineer to validate mission-critical IT solutions for government and commercial clients. You will design and execute test plans for operating systems and related software, develop automated and manu",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks an Operating Systems Test Engineer to validate mission-critical IT solutions for government and commercial clients. You will design and execute test plans for operating systems and related software, develop automated and manual tests, and analyze results to ensure reliability, performance, and security. Partnering closely with developers and systems engineers, you'll drive defect resolution, refine test frameworks, and uphold rigorous quality and cybersecurity standards. Join a mi",
-    "technologies": [
-      "Selenium",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-11-09T06:03:29.924Z",
-    "lastChecked": "2026-12-29T12:13:59.105Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/operating-systems-test-engineer-florida-456d5a0f12d5",
-    "status": "active",
-    "salary": null,
-    "matchScore": 68,
-    "country": "United States"
-  },
-  {
-    "id": "career-https-joinhyra-com-jobs-software-test-engineer-california-5e7c4a20ca41",
-    "title": "Software Test Engineer",
-    "company": "Hyra",
-    "industry": "Technology, Information and Media",
-    "region": "USA",
-    "location": "California, El Cajon, 92019, GB",
-    "format": "Remote",
-    "level": "Middle",
-    "description": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and mai",
-    "requirements": "TELECOMMUTE FULL_TIME Leidos seeks a Software Test Engineer to ensure the quality and reliability of mission-critical IT solutions for government and commercial clients. In this role, you will design and execute manual and automated test plans, develop and maintain test scripts and regression suites, and validate functionality, performance, and security. You will collaborate closely with cross-functional teams in a highly collaborative, mission-driven environment that values integrity, innovation, and continuous le",
-    "technologies": [
-      "Java",
-      "CI/CD",
-      "Python"
-    ],
-    "publishedAt": "2026-12-24T08:40:22.989Z",
-    "lastChecked": "2026-12-29T12:13:59.270Z",
-    "source": "Official career page · verified structured job",
-    "url": "https://joinhyra.com/jobs/software-test-engineer-california-5e7c4a20ca41",
-    "status": "active",
-    "salary": null,
     "matchScore": 68,
     "country": "United States"
   },

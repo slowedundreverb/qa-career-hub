@@ -6,7 +6,7 @@ import { jobs as previousJobs, jobMeta as previousMeta } from '../src/data/jobs.
 import { cachedJobs, cardsOfOthers, mergeBoardJobs, newestOfSame, uniqueVacancies } from './lib/board-jobs.mjs';
 import { qaTitle as qa, factoryQuality, listingTitle } from './lib/qa-title.mjs';
 import { editorialPath, companyBoard, boardId } from './lib/career-urls.mjs';
-import { deelPostings, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
+import { deelPostings, missingFromSiteMap, siteMapPaths, sitemapJobs, teamtailorJobs, workdayJobUrl } from './lib/ats-feeds.mjs';
 import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { codeName, countriesIn, countryOf, isPlace, regionOf } from './lib/country.mjs';
 import { paced } from './lib/pace.mjs';
@@ -239,8 +239,8 @@ export async function fetchText(url,{method='GET',headers={},body,timeout=18000,
         },
         signal:AbortSignal.timeout(timeout)
       });
-      // Cloudflare's bot check is a refusal, not a busy server: asking again at once only adds load.
-      if(response.headers.get('cf-mitigated')) { lastError=new Error(`${response.status} bot check`); break; }
+      // A bot check (Cloudflare's, AWS's with status 202) is a refusal, not a busy server: asking again at once only adds load.
+      if(response.headers.get('cf-mitigated')||response.headers.get('x-amzn-waf-action')) { lastError=new Error(`${response.status} bot check`); break; }
       if(!response.ok) {
         const error=new Error(`${response.status} ${response.statusText}`);
         if(![429,500,502,503,504].includes(response.status)) { error.retryable=false; throw error; }
@@ -438,11 +438,15 @@ const closedText=/\b(?:position|job|vacancy|role|posting|offer|opportunity|ad)\b
 const pageSaysClosed=html=>closedText.test(strip(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')))
   ||[...html.matchAll(/"validThrough"\s*:\s*"([^"]+)"/g)].some(([,end])=>Date.parse(end)+864e5<Date.now());
 
+// A page that closed without a word usually loses its apply button.
+const applyControl=/<(a|button|input)\b(?:(?!<\/\1>)[\s\S]){0,400}?(?:apply|bewerb|postul|candidat|sol+icit|aplik|ansök|отклик)/i;
+const canApply=html=>applyControl.test(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' '));
+
 async function verifyDiscoveredJobs(rows,source,{dropClosed=false}={}) {
   const verified=await mapWithConcurrency(rows.slice(0,40),4,async row=>{
     try {
       const page=await fetchText(row.url,{timeout:14000});
-      if(dropClosed&&pageSaysClosed(page.text)) return null;
+      if(dropClosed&&(pageSaysClosed(page.text)||!canApply(page.text))) return null;
       const verifiedTitle=pageJobTitle(page.text,row.title);
       if(!verifiedTitle||articleTitle.test(verifiedTitle)) return null;
       const place=statedPlace(page.text,verifiedTitle); // source.location is the company's home, not the job's place
@@ -461,15 +465,23 @@ async function verifyDiscoveredJobs(rows,source,{dropClosed=false}={}) {
 }
 
 // Career pages show a different part of their vacancies each time: a card not met again stays while its own page still
-// shows the same vacancy open. Its lastChecked stays too, so cachedJobs drops it 14 days after the bot last met it.
+// takes applications for the same vacancy and the site's map, if it lists vacancies, has it. Its lastChecked stays too, so cachedJobs drops it 14 days after the bot last met it.
 export async function stillOpen(found,source,previous=previousJobs) {
   const met=new Set(found.map(job=>job.url));
   const missed=cachedJobs(source,previous).filter(job=>job.source.startsWith('Official career page · ')&&!met.has(job.url)&&!articleTitle.test(job.title));
-  const open=await verifyDiscoveredJobs(missed,source,{dropClosed:true});
+  const maps=new Map(await Promise.all([...new Set(missed.map(job=>new URL(job.url).origin))].map(async origin=>
+    [origin,await siteMapPaths(origin,async url=>(await fetchText(url,{timeout:8000,retries:0})).text)])));
+  const listed=missed.filter(job=>!missingFromSiteMap(maps.get(new URL(job.url).origin),job.url));
+  const open=await verifyDiscoveredJobs(listed,source,{dropClosed:true});
   return missed.flatMap(old=>{
     const job=open.find(j=>j.url===old.url&&j.title===old.title); // else the page moved or was reused
     return job?[{...job,lastChecked:old.lastChecked}]:[];
   });
+}
+
+// A source that refused the bot keeps its cards, but a vacancy whose own page opens and is closed goes at once.
+export async function cardsOfFailed(source,previous=previousJobs) {
+  return [...cachedJobs(source,previous).filter(job=>!job.source.startsWith('Official career page · ')),...await stillOpen([],source,previous)];
 }
 
 async function probeUrl(url,{timeout=12000}={}) {
@@ -716,7 +728,7 @@ async function fetchSource(source) {
 }
 
 // only: a quick run that reads just these companies. The cards of all others go through the same rules, without any request.
-export async function collectJobs({checkLinks=false,only=null}={}) {
+export async function collectJobs({only=null}={}) {
   const report={generatedAt:new Date().toISOString(),sources:[],errors:[]};
   const all=[];
   const started=Date.now();
@@ -746,13 +758,13 @@ export async function collectJobs({checkLinks=false,only=null}={}) {
           : qa.test(j.title)&&(explicitSoftwareQATitle.test(j.title)||softwareSignal.test(`${j.title} ${j.description} ${j.requirements}`))));
       return {source,rows,accepted};
     } catch(error) {
-      return {source,error};
+      return {source,error,cached:await cardsOfFailed(source)};
     }
   });
 
   for(const result of sourceResults){
     if(result.error){
-      const cached=cachedJobs(result.source,previousJobs);
+      const {cached}=result;
       const evidence=result.source.discovery==='linkedin'?result.source.evidence:null;
       const evidenceJob=evidence?.title&&evidence?.url?toJob(result.source,{
         id:`linkedin-evidence-${result.source.company}-${evidence.url}`,
@@ -795,30 +807,28 @@ export async function collectJobs({checkLinks=false,only=null}={}) {
     .sort((a,b)=>(b.matchScore||0)-(a.matchScore||0));
   const coveredCompanies=report.sources.filter(x=>['ok','cached','evidence'].includes(x.status)).map(x=>x.company);
 
-  if(checkLinks){
-    const unread=new Set(others.map(job=>job.id));
-    report.jobLinks=await mapWithConcurrency(jobs.filter(job=>!unread.has(job.id)),40,async job=>({
-      id:job.id,
-      company:job.company,
-      title:job.title,
-      url:job.url,
-      ...(await probeUrl(job.url))
-    }));
-    const inactiveLinks=new Set(report.jobLinks.filter(link=>link.status==='broken').map(link=>link.id));
-    jobs=jobs.filter(job=>!inactiveLinks.has(job.id));
-    logTime('Ссылки проверены');
-  }
+  const unread=new Set(others.map(job=>job.id));
+  report.jobLinks=await mapWithConcurrency(jobs.filter(job=>!unread.has(job.id)),40,async job=>({
+    id:job.id,
+    company:job.company,
+    title:job.title,
+    url:job.url,
+    ...(await probeUrl(job.url))
+  }));
+  const inactiveLinks=new Set(report.jobLinks.filter(link=>link.status==='broken').map(link=>link.id));
+  jobs=jobs.filter(job=>!inactiveLinks.has(job.id));
+  logTime('Ссылки проверены');
   jobs=newestOfSame(jobs,new Map(careerSources.map(source=>[source.company.toLowerCase(),source.location]))); // after the link check, so a dead link never hides its working copy
   const shown=new Set(jobs.map(job=>job.id));
-  const validJobLinks=checkLinks?report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length:0;
-  const linkStatus=checkLinks?` Vacancy URL: ${validJobLinks}/${jobs.length}.`:'';
+  const validJobLinks=report.jobLinks.filter(x=>shown.has(x.id)&&['reachable','protected'].includes(x.status)).length;
+  const linkStatus=` Vacancy URL: ${validJobLinks}/${jobs.length}.`;
   const meta=only?previousMeta:{generatedAt:report.generatedAt,linkedinConnected,coveredCompanies,message:`Проверены официальные ATS и career-страницы: ${report.sources.filter(x=>x.status==='ok').length}/${effectiveSources.length}.${linkStatus} Ошибки не остановили остальные источники.`};
   return {jobs,linkedinJobs,meta,report};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===scriptPath){
   const only=process.argv.find(arg=>arg.startsWith('--only='))?.slice(7).split(';').map(name=>name.trim()).filter(Boolean);
-  const result=await collectJobs({checkLinks:true,only:only?.length?only:null});
+  const result=await collectJobs({only:only?.length?only:null});
   await writeFile(resolve(root,'src/data/jobs.js'),`// Автоматически создано scripts/update-jobs.mjs\nexport const jobs = ${JSON.stringify(result.jobs,null,2)};\nexport const linkedinJobs = ${JSON.stringify(result.linkedinJobs,null,2)};\nexport const jobMeta = ${JSON.stringify(result.meta,null,2)};\n`);
   await writeFile(resolve(root,'update-report.json'),JSON.stringify(result.report,null,2));
   console.log(`\nГотово: ${result.jobs.length} активных QA-вакансий. LinkedIn API: ${result.meta.linkedinConnected?'подключён':'не подключён'}.`);
