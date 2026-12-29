@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { countryOf } from './lib/country.mjs';
-import { articleTitle, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace } from './update-jobs.mjs';
+import { articleTitle, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers 429 with these headers.
 async function requestsFor(headers) {
@@ -44,6 +44,8 @@ test('a vacancy page says where the job is', () => {
   assert.equal(statedPlace('<p>Location:</p><p>Duncan, SC, US, 29334</p><p>Country/Region:</p><p>United States</p>'), 'Duncan, SC, United States');
   assert.equal(statedPlace('<p>Location:</p><p>Tangier, MA, 90000</p><p>Country/Region:</p><p>Morocco</p>'), 'Tangier, Morocco'); // not Massachusetts
   assert.equal(statedPlace('<p>Location:</p><p>GR</p>'), 'GR');
+  assert.equal(statedPlace('<dt>Any Siemens location in</dt><dd>Al Qahirah - Egypt</dd><p>Apply</p>'), 'Al Qahirah - Egypt');
+  assert.equal(statedPlace('<dt>Any Siemens location in</dt><dd>India</dd><dd>Philippines</dd><p>Apply</p><p>Egypt</p>'), 'India / Philippines');
   assert.equal(statedPlace('<b>Location</b><p>AI</p><b>Location</b><p>*</p><b>Country</b><p>Resume/CV</p>'), '');
   assert.equal(statedPlace('<p>Standort:</p><p>Wien, AT</p>'), 'Wien, AT');
   assert.equal(statedPlace('<p>Country/Region:</p><p>IL</p>'), 'Israel'); // QualityAI: under this label it cannot be Illinois
@@ -87,6 +89,7 @@ test('a remote vacancy names the countries it hires in', () => {
   assert.equal(place({ jobLocationType: 'TELECOMMUTE' }), 'Remote');
   assert.equal(place({ jobLocation: { address: { addressLocality: 'UNAVAILABLE', addressRegion: 'UNAVAILABLE', addressCountry: 'UNAVAILABLE' } } }), 'Warsaw, Poland');
   assert.equal(place({ jobLocation: { address: { addressLocality: 'Lyon', addressCountry: 'FR' } } }), 'Lyon, FR');
+  assert.equal(place({ jobLocation: { address: { addressLocality: '[addressLocality]', addressRegion: '[addressRegion]', addressCountry: 'US' } } }), 'US'); // Experis
 });
 
 test('the title is not taken from a script that builds the page', () => {
@@ -102,7 +105,7 @@ test('a vacancy page headed by its category keeps the title from the list', () =
 
 test('articles and landing pages are not vacancies', () => {
   for (const title of ['QA Engineer Career Path', 'QA engineer job description.', 'How to become a space test engineer in the UK', 'Life in quality assurance', 'Meet Victoria, Senior Security Test Engineer and avid reader',
-    'Playtika QA Careers: Ensure Excellence in Gaming', 'Pure-play USA Software Testing Company | Professional QA Services Agency', 'QA is the whole job here.', "Offres d'emploi QA Engineer", 'משרות QA ידני']) assert.ok(articleTitle.test(title), title);
+    'Playtika QA Careers: Ensure Excellence in Gaming', 'Pure-play USA Software Testing Company | Professional QA Services Agency', 'QA is the whole job here.', "Offres d'emploi QA Engineer", 'משרות QA ידני', 'Trouvez votre prochaine offre d’emploi']) assert.ok(articleTitle.test(title), title);
   for (const title of ['Senior Quality Assurance | Acme Careers', 'QA Engineer for a product company', "We're Hiring a QA Engineer (AI)", 'Quality Assurance (Sénior)', 'IS QA Lead']) assert.ok(!articleTitle.test(title), title);
 });
 
@@ -116,4 +119,35 @@ test('San Jose in California is not in Costa Rica', () => {
 test('a link copied from HTML opens the page, not an error', () => {
   assert.equal(normalizeUrl('/JobDetails.aspx?Page=1&amp;JobID=2917#top', 'https://www.millermaxwell.co.uk/jobs'), 'https://www.millermaxwell.co.uk/JobDetails.aspx?Page=1&JobID=2917');
   assert.equal(normalizeUrl('mailto:jobs@example.com', 'https://example.com/'), null);
+});
+
+test('a vacancy the bot did not meet again stays while its page shows it open', async () => {
+  const posting = validThrough => `<h1>QA Engineer</h1><script type="application/ld+json">{"@type":"Organization","validThrough":"${validThrough}"}</script>`;
+  const pages = {
+    '/open': '<h1>QA Engineer</h1><p>Our software team tests an app.</p>',
+    '/valid': posting('2099-01-28'),
+    '/expired': posting('2026-12-21T00:00'), // Whitehall
+    '/filled': '<h1>QA Engineer</h1><p>This position is no longer active</p><p>Either the position was filled, or the ad has expired.</p>', // VoCoVo
+    '/reused': '<h1>Test Automation Lead</h1>',
+    '/found': '<h1>QA Engineer</h1>', '/old': '<h1>QA Engineer</h1>', '/board': '<h1>QA Engineer</h1>', '/evidence': '<h1>QA Engineer</h1>'
+  };
+  const opened = [];
+  const server = createServer((request, response) => {
+    opened.push(request.url);
+    if (request.url === '/moved') return response.writeHead(302, { location: '/open' }).end();
+    if (request.url === '/refused') return response.writeHead(403).end();
+    response.writeHead(200, { 'content-type': 'text/html' }).end(pages[request.url]);
+  });
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  const site = `http://127.0.0.1:${server.address().port}`;
+  const daysAgo = days => new Date(Date.now() - days * 864e5).toISOString();
+  const card = (path, more) => ({ id: `career-${path}`, title: 'QA Engineer', company: 'Acme', location: 'Lyon, France', url: site + path, source: 'Official career page · verified job', lastChecked: daysAgo(3), ...more });
+  const previous = [...['/open', '/valid', '/expired', '/filled', '/reused', '/moved', '/refused', '/found'].map(path => card(path)),
+    card('/old', { lastChecked: daysAgo(15) }), card('/open', { company: 'Other' }),
+    card('/board', { source: 'Greenhouse · official ATS' }), card('/evidence', { id: 'linkedin-evidence-acme', source: 'LinkedIn discovery · official company source' })];
+  const kept = await stillOpen([{ url: `${site}/found` }], { type: 'career', company: 'Acme', location: 'Paris, France' }, previous);
+  server.close();
+  assert.deepEqual(kept.map(j => j.url.replace(site, '')), ['/open', '/valid', '/refused']); // a refusal says nothing, the 14 days go on
+  assert.deepEqual(kept.map(j => [j.company, j.location, j.lastChecked]), kept.map(() => ['Acme', 'Lyon, France', previous[0].lastChecked]));
+  assert.ok(!opened.some(path => ['/found', '/old', '/board', '/evidence'].includes(path)), opened.join(' '));
 });

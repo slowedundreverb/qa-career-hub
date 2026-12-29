@@ -9,7 +9,7 @@ test('a country is read from its code, its name in any language or a US state', 
   ['Riyadh, Riyadh, Saudi Arabia', 'Saudi Arabia'], ['Egypt', 'Egypt'], ['Kiel, Schleswig-Holstein, Deutschland', 'Germany'], ['Tunis, Tunisie, tn', 'Tunisia'],
   ['Arlington, Virginia', 'United States'], ['Portland, Oregon Metropolitan Area', 'United States'], ['Oakville, ON', 'Canada'], ['Fareham, England, GB', 'United Kingdom'],
   ['La Spezia, IT, 19124', 'Italy'], ['Duncan, SC, US, 29334', 'United States'], ['Helensburgh, GB, G84 8HL', 'United Kingdom'], // SAP pages end with a postcode
-  ['Canada_Burnaby_Office', 'Canada'], ['NL - Boxmeer', 'Netherlands'], ['US WI Deerfield', 'United States'], ['Maidenhead (GBR)', 'United Kingdom'], ['Wauwatosa,WI (Virtual)', 'United States'], ['Remote US', 'United States'], ['Remote Deutschland', 'Germany'], ['Remote, RO', 'Romania'], ['70900-USA7900 VS USA_TWINSBURG-OH', 'United States']
+  ['Canada_Burnaby_Office', 'Canada'], ['NL - Boxmeer', 'Netherlands'], ['US WI Deerfield', 'United States'], ['Maidenhead (GBR)', 'United Kingdom'], ['Wauwatosa,WI (Virtual)', 'United States'], ['Remote US', 'United States'], ['California, El Cajon, 92019, GB', 'United States'], ['Washington, Tyne and Wear, GB', 'United Kingdom'], ['Remote Deutschland', 'Germany'], ['Remote, RO', 'Romania'], ['70900-USA7900 VS USA_TWINSBURG-OH', 'United States']
 ]));
 
 test('a two-letter ending that is both a US state and a country', () => check([

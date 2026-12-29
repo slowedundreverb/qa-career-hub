@@ -336,7 +336,7 @@ export function jsonLdJobs(html,source,pageUrl) {
         const jobLocations=Array.isArray(item.jobLocation)?item.jobLocation:[item.jobLocation];
         for(const entry of jobLocations.filter(Boolean)){
           const address=entry.address||entry;
-          locations.push([address.addressLocality,address.addressRegion,address.addressCountry?.name||address.addressCountry].filter(part=>part&&part!=='UNAVAILABLE').join(', '));
+          locations.push([address.addressLocality,address.addressRegion,address.addressCountry?.name||address.addressCountry].filter(part=>part&&!/^(?:UNAVAILABLE|\[\w+\])$/.test(part)).join(', '));
         }
         const hiresIn=[item.applicantLocationRequirements].flat().map(place=>String(place?.name||'')).filter(name=>name&&!/^worldwide$/i.test(name)).map(name=>/^[A-Z]{2}$/.test(name)&&codeName(name)||name);
         const location=locations.filter(Boolean).join(' / ')||(item.jobLocationType&&['Remote',...hiresIn].join(', '))||source.location||'Not specified';
@@ -369,7 +369,7 @@ function discoveredJobs(html,pageUrl,source) {
 }
 
 // "QA Engineer Career Path", "How to become a test engineer": articles and landing pages, not vacancies. Only the part before the site name counts.
-export const articleTitle=/^(?:how to|life (?:at|in)|meet|join|offres d['’]emploi|משרות)\s|^(?:(?!\s[|–—-]\s).)*\b(?:job description|career path|careers|testing company|(?<=\w )is)\b/i;
+export const articleTitle=/^(?:how to|life (?:at|in)|meet|join|offres d['’]emploi|trouvez|משרות)\s|^(?:(?!\s[|–—-]\s).)*\b(?:job description|career path|careers|testing company|(?<=\w )is)\b/i;
 
 // `listed` is the title in the list that led here, for a page headed only by its category ("Testing").
 export function pageJobTitle(html,listed='') {
@@ -417,6 +417,11 @@ export function statedPlace(html,title='') {
     const value=found&&strip(found[1]||blocks[i+1]).replace(/^[\s:·—–-]+|[\s.]+$/g,'');
     return found&&(text.includes(':')||!/^[A-Z]{2}$/.test(value))?[value]:[]; // without a colon "AI" or "IT" is another block
   });
+  const anyIn=blocks.findIndex(text=>/^any .{1,30} location in:?$/i.test(text)); // Siemens: "Any Siemens location in", then the countries
+  if(anyIn>=0){
+    const rest=blocks.slice(anyIn+1), end=rest.findIndex(text=>!isPlace(text));
+    if(end) return rest.slice(0,end<0?undefined:end).join(' / ');
+  }
   const known=place=>countriesIn(place)[0];
   const country=after(/^country(?:\/region)?\s*(?::\s*(.*))?$/i).map(name=>/^[A-Z]{2}$/.test(name)&&codeName(name)||name).find(isPlace);
   return after(/^(?:(?:job |work )?location(?:s|\(s\))?|standorte?)\s*(?::\s*(.*))?$/i).map(place=>{
@@ -428,10 +433,16 @@ export function statedPlace(html,title='') {
     ||placeNearTitle(blocks,title)||(country&&blocks.some(text=>/^country\/region:/i.test(text))?country:'');
 }
 
-async function verifyDiscoveredJobs(rows,source) {
+// A page can stay up after its vacancy closes: it says so in words or in its end date.
+const closedText=/\b(?:position|job|vacancy|role|posting|offer|opportunity|ad)\b[^.!?]{0,40}\b(?:no longer (?:active|available|open|accepting)|(?:has|have) been (?:filled|closed)|(?:is|has) (?:now )?(?:closed|expired))|nicht mehr (?:verfügbar|aktiv|online)|n['’]est plus (?:disponible|active|en ligne)|niet meer beschikbaar/i;
+const pageSaysClosed=html=>closedText.test(strip(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')))
+  ||[...html.matchAll(/"validThrough"\s*:\s*"([^"]+)"/g)].some(([,end])=>Date.parse(end)+864e5<Date.now());
+
+async function verifyDiscoveredJobs(rows,source,{dropClosed=false}={}) {
   const verified=await mapWithConcurrency(rows.slice(0,40),4,async row=>{
     try {
       const page=await fetchText(row.url,{timeout:14000});
+      if(dropClosed&&pageSaysClosed(page.text)) return null;
       const verifiedTitle=pageJobTitle(page.text,row.title);
       if(!verifiedTitle||articleTitle.test(verifiedTitle)) return null;
       const place=statedPlace(page.text,verifiedTitle); // source.location is the company's home, not the job's place
@@ -447,6 +458,18 @@ async function verifyDiscoveredJobs(rows,source) {
     }
   });
   return verified.filter(Boolean);
+}
+
+// Career pages show a different part of their vacancies each time: a card not met again stays while its own page still
+// shows the same vacancy open. Its lastChecked stays too, so cachedJobs drops it 14 days after the bot last met it.
+export async function stillOpen(found,source,previous=previousJobs) {
+  const met=new Set(found.map(job=>job.url));
+  const missed=cachedJobs(source,previous).filter(job=>job.source.startsWith('Official career page · ')&&!met.has(job.url)&&!articleTitle.test(job.title));
+  const open=await verifyDiscoveredJobs(missed,source,{dropClosed:true});
+  return missed.flatMap(old=>{
+    const job=open.find(j=>j.url===old.url&&j.title===old.title); // else the page moved or was reused
+    return job?[{...job,lastChecked:old.lastChecked}]:[];
+  });
 }
 
 async function probeUrl(url,{timeout=12000}={}) {
@@ -664,7 +687,11 @@ async function fetchSource(source) {
       } catch {}
     }
     rows=[...new Map(rows.map(row=>[row.url,row])).values()];
-    const verified=await boardJobs(pages,source)||await verifyDiscoveredJobs(rows,source);
+    let verified=await boardJobs(pages,source); // a board lists every open vacancy: one missing there is closed
+    if(!verified){
+      verified=await verifyDiscoveredJobs(rows,source);
+      verified.push(...await stillOpen(verified,source));
+    }
     if(source.evidence?.title&&source.evidence?.url&&!verified.some(job=>job.title.toLowerCase()===source.evidence.title.toLowerCase())) {
       verified.push(toJob(source,{
         id:`linkedin-evidence-${source.company}-${source.evidence.url}`,

@@ -124,6 +124,8 @@ function stated(segments) {
 export function countriesIn(text) {
   const found=new Set(String(text||'').split(/\s+\/\s+|[;|]/).flatMap(place=>{
     const segments=segmentsOf(place);
+    // Hyra marks its US jobs "California, El Cajon, 92019, GB"; no British postcode is five digits.
+    if(/\b\d{5}, GB$/.test(place)&&stateName.test(segments[0])) return [US];
     const country=stated(segments);
     if(country.length) return country;
     const pattern=byPattern(segments.join(', '));
