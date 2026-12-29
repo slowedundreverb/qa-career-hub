@@ -1,23 +1,24 @@
 import { nameWords } from './career-urls.mjs';
 import { postedWithin } from './published-date.mjs';
 
-// Vacancies read from the ergodotisi job board carry ids that start with "ergodotisi-".
-const fromBoard = j => j.id.startsWith('ergodotisi-');
+// Vacancies read from a job board (ergodotisi) or from Telegram carry ids that start with the source's type.
+const fromBoard = j => j.id.match(/^(ergodotisi|telegram)-/)?.[1];
 const vacancyKey = j => `${j.company}|${j.title}`.toLowerCase();
 
 // Yesterday's cards kept when a source fails: the board's cards carry their employers' names, so they are found by id;
 // an employer's failed page never brings back the board's copy of its ad. A source silent for 14 days loses its cards.
-const readFrom = (source, j) => source.type === 'ergodotisi' ? fromBoard(j) : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase();
+const readFrom = (source, j) => ['ergodotisi', 'telegram'].includes(source.type) ? fromBoard(j) === source.type : !fromBoard(j) && j.company.toLowerCase() === source.company.toLowerCase();
 export const cachedJobs = (source, previous, now = Date.now()) => previous.filter(j => postedWithin(j.lastChecked, 14, now) && readFrom(source, j));
 // A quick run reads only some sources: the cards of all others stay as they are.
 export const cardsOfOthers = (sources, previous) => previous.filter(j => !sources.some(source => readFrom(source, j)));
 
-// A vacancy on both the employer's own page and ergodotisi stays once, as the employer's, with the board's salary when it states none.
+// A vacancy on both the employer's own page and a board stays once, as the employer's, with the board's salary when it states none.
 // shortcut: that salary is then counted twice in the estimates (vacancy + ergodotisi collectors); rare, revisit if such pairs grow.
 export function mergeBoardJobs(all) {
   const boardByKey = new Map(all.filter(fromBoard).map(j => [vacancyKey(j), j]));
   const ownKeys = new Set(all.filter(j => !fromBoard(j)).map(vacancyKey));
-  return all.filter(j => !fromBoard(j) || !ownKeys.has(vacancyKey(j))).map(j => {
+  const ownLinks = new Set(all.filter(j => !fromBoard(j)).map(j => j.url));
+  return all.filter(j => !fromBoard(j) || !(ownKeys.has(vacancyKey(j)) || ownLinks.has(j.url))).map(j => {
     const board = !fromBoard(j) && boardByKey.get(vacancyKey(j));
     return board && !j.salary && board.salary ? { ...j, salary: board.salary } : j;
   });

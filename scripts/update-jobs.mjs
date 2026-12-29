@@ -12,6 +12,7 @@ import { publishedDate, postedWithin } from './lib/published-date.mjs';
 import { codeName, countriesIn, countryOf, isPlace, regionOf } from './lib/country.mjs';
 import { checkLinkedin, linkedinId, linkedinState } from './lib/linkedin-checks.mjs';
 import { paced } from './lib/pace.mjs';
+import { fromRussia, originalLink, placeOf, telegramPosts } from './lib/telegram-jobs.mjs';
 import { normalizeSalary, parseSalaryText, salaryFromJsonLd, salaryFromAshby, salaryFromGreenhouse, salaryFromLever } from './lib/salary.mjs';
 import { jobLevel } from '../src/job-classify.js';
 import { priorityCountries, isExcludedCountry, linksToExcluded } from '../src/priority-countries.js';
@@ -136,6 +137,7 @@ const sources = [
   { type:'pke', company:'PKE', industry:'Technology', url:'https://bewerbung.pke.at/jobportal/programme/onlinebewerbung_uebersicht.asp?template=2', location:'Austria' },
   // The Cyprus job board ergodotisi.com; its parser lives in the private repo, so a run without that checkout skips it.
   ...(process.env.QA_HUB_PRIVATE_ROOT?[{ type:'ergodotisi', company:'ergodotisi.com', industry:'Not specified', includeAllQuality:true }]:[]),
+  { type:'telegram', company:'Telegram', industry:'Not specified', includeAllQuality:true, channels:['qajoboffer','jobforqa'] },
   // 2026-12-20: these employers list their vacancies on these boards; their career pages hid them or showed only a few.
   { type:'greenhouse', token:'connectwise', company:'ConnectWise', industry:'Software Development' },
   { type:'greenhouse', token:'kaseya', company:'Kaseya', industry:'IT Management' },
@@ -436,8 +438,10 @@ export function statedPlace(html,title='') {
 }
 
 // A page can stay up after its vacancy closes: it says so in words or in its end date.
-const closedText=/\b(?:position|job|vacancy|role|posting|offer|opportunity|ad)\b[^.!?]{0,40}\b(?:no longer (?:active|available|open|accepting)|(?:has|have) been (?:filled|closed)|(?:is|has) (?:now )?(?:closed|expired))|nicht mehr (?:verfügbar|aktiv|online)|n['’]est plus (?:disponible|active|en ligne)|niet meer beschikbaar/i;
-const pageSaysClosed=html=>closedText.test(strip(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')))
+const closedText=/вакансия (?:закрыта|в архиве)|\b(?:position|job|vacancy|role|posting|offer|opportunity|ad)\b[^.!?]{0,40}\b(?:no longer (?:active|available|open|accepting)|(?:has|have) been (?:filled|closed)|(?:is|has) (?:now )?(?:closed|expired))|nicht mehr (?:verfügbar|aktiv|online)|n['’]est plus (?:disponible|active|en ligne)|niet meer beschikbaar/i;
+// Tags go before the entities are decoded: Recruitee keeps the texts of all its messages, "this link has expired" too, in an attribute.
+const visibleText=html=>strip(html.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>|<[^>]+>/gi,' '));
+const pageSaysClosed=html=>closedText.test(visibleText(html))
   ||[...html.matchAll(/"validThrough"\s*:\s*"([^"]+)"/g)].some(([,end])=>Date.parse(end)+864e5<Date.now());
 
 // A page that closed without a word usually loses its apply button.
@@ -464,6 +468,48 @@ async function verifyDiscoveredJobs(rows,source,{dropClosed=false}={}) {
     }
   });
   return verified.filter(Boolean);
+}
+
+// The vacancies of the channels' last 30 days that are surely not in Russia: the post, the aggregator or the employer's own page says so.
+export async function telegramJobs(source,{read=fetchText,gap=1000}={}) {
+  const turn=paced(gap);
+  const posts=new Map();
+  for(const channel of source.channels) for(let before='',page=0;page<10;page++){
+    await turn();
+    const {text}=await read(`https://t.me/s/${channel}${before}`);
+    const oldest=text.match(/data-post="[^"/]+\/(\d+)"[\s\S]*?datetime="([^"]+)"/);
+    if(!oldest&&!before) throw new Error(`no posts in the Telegram channel ${channel}`);
+    for(const post of telegramPosts(text)) if(postedWithin(post.date,30)&&!fromRussia(post)&&qa.test(post.title)&&!posts.has(post.url)) posts.set(post.url,{...post,channel});
+    if(!oldest||!postedWithin(oldest[2],30)) break;
+    before=`?before=${oldest[1]}`;
+  }
+  const closed=Symbol('closed');
+  // A closed vacancy often leads to the employer's list; undefined: the site did not answer.
+  const open=url=>read(url,{timeout:12000}).then(page=>pageSaysClosed(page.text)||new URL(page.url).pathname.length<new URL(url).pathname.length?closed:page.text,
+    error=>/^(?:404|410)\b/.test(error.message)?closed:undefined);
+  const jobs=await mapWithConcurrency([...posts.values()],4,async post=>{
+    const linked=await open(post.url);
+    if(!linked||linked===closed) return null; // no answer: nothing says that it is still open
+    const original=originalLink(linked,post.url);
+    if(fromRussia(original)||/^https?:\/\/(?:[^/]+\.)?(?:hh\.ru|habr\.com)\//.test(original.url)) return null;
+    const place=placeOf(post.where)||placeOf(original.where);
+    const employers=original.url&&!/^https?:\/\/(?:t\.me|telegram\.me|[^/]+\.ru)\//.test(original.url);
+    const own=!employers?undefined:original.url===post.url?linked:await open(original.url);
+    if(own===closed) return null;
+    const text=own||linked;
+    const words=visibleText(text);
+    if(!place&&(!employers||(words.match(/[а-яё]/gi)||[]).length>words.length/4)) return null; // nothing says that it is not in Russia
+    const url=own?original.url:post.url;
+    const job=jsonLdJobs(text,{...source,company:post.company,location:''},url)[0];
+    const location=[job?.location,place,own&&statedPlace(own,post.title)].find(where=>countriesIn(where).length)||place||'Remote';
+    if(countryOf(location)==='Russia') return null;
+    const title=job?.title||pageJobTitle(text,post.title)||post.title;
+    return {...toJob({...source,company:post.company},{id:`telegram-${url}`,title,description:job?.requirements||(own?words.slice(0,4000):post.about)||title,location,url,publishedAt:post.date,
+      sourceLabel:`Telegram · ${post.channel}`,salary:job?.salary||parseSalaryText(`salary ${post.pay} per month`)||(own?parseSalaryText(words):null)}),
+      ...(job&&{technologies:job.technologies}),
+      format:/удал|remote/i.test(post.where)?'Remote':/гибрид|hybrid/i.test(post.where)?'Hybrid':'On-site'};
+  });
+  return jobs.filter(Boolean);
 }
 
 // Career pages show a different part of their vacancies each time: a card not met again stays while its own page still
@@ -683,6 +729,7 @@ async function fetchSource(source) {
       salary:j.salary?normalizeSalary(j.salary.min,j.salary.max??j.salary.min,j.salary.currency,j.salary.period):null
     }));
   }
+  if(source.type==='telegram') return telegramJobs(source);
   if(source.type==='career') {
     const first=await fetchText(source.url);
     let rows=discoveredJobs(first.text,first.url,source);

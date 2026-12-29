@@ -29,6 +29,17 @@ test('a failed source keeps only its own cards from yesterday', () => {
   assert.deepEqual(cachedJobs({ type: 'career', company: 'libertex europe' }, previous), [ownCard]);
 });
 
+test('a vacancy from Telegram gives way to the employer\'s own card with the same link, and survives a failure of Telegram only', () => {
+  const lastChecked = new Date().toISOString();
+  const fxpro = { id: 'gh-5084641101', company: 'FxPro', title: 'Senior QA Engineer', url: 'https://job-boards.eu.greenhouse.io/fxpro/jobs/5084641101', lastChecked };
+  const copy = { id: 'telegram-fxpro', company: 'FxPro', title: 'Senior QA Engineer (Backend & Mobile Applications)', url: fxpro.url, lastChecked };
+  const solant = { id: 'telegram-solant', company: 'Solant', title: 'Mobile QA Engineer', url: 'https://solant.hiringarea.com/jobs/mobile-qa-engineer', lastChecked };
+  assert.deepEqual(mergeBoardJobs([copy, solant, fxpro]), [solant, fxpro]);
+  assert.deepEqual(cachedJobs({ type: 'telegram', company: 'Telegram' }, [fxpro, copy, solant]), [copy, solant]);
+  assert.deepEqual(cachedJobs({ type: 'ergodotisi', company: 'ergodotisi.com' }, [fxpro, copy, solant]), []);
+  assert.deepEqual(cachedJobs({ type: 'greenhouse', company: 'FxPro' }, [fxpro, copy, solant]), [fxpro]);
+});
+
 test('a card nobody could confirm for 14 days is dropped, not kept forever', () => {
   const card = (id, lastChecked) => ({ id, company: 'Global Payments', title: 'QA Engineer', lastChecked });
   const previous = [card('confirmed', '2026-12-26T12:00:00.000Z'), card('silent', '2026-12-13T12:00:00.000Z'), card('undated')];

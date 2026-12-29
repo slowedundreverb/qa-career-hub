@@ -70,11 +70,12 @@ export const codeName=code=>['EU','EZ','UN','XA','XB','ZZ'].includes(code)?undef
 const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const codes=letters.flatMap(a=>letters.map(b=>a+b)).filter(codeName);
 // "Deutschland", "Danmark", "Tunisie". Georgia is left to its pattern, which tells it from the US state.
-const countryNames=new Map(['en','de','fr','es','it','pt','nl','sv','da','pl'].flatMap(language=>{
+const countryNames=new Map(['en','de','fr','es','it','pt','nl','sv','da','pl','ru'].flatMap(language=>{
   const names=new Intl.DisplayNames(language,{type:'region',fallback:'none'});
   return codes.map(code=>[names.of(code).toLowerCase().replace(' & ',' and '),codeName(code)]);
 }).filter(([text,name])=>name!=='Georgia'&&!['salvador','norfolk'].includes(text))); // those two are cities first
-for(const [name,code] of Object.entries({usa:'US',can:'CA',gbr:'GB',england:'GB',scotland:'GB',wales:'GB','northern ireland':'GB',irl:'IE',ire:'IE',uae:'AE','hong kong':'HK','czech republic':'CZ',turkey:'TR'})) countryNames.set(name,codeName(code));
+for(const [name,code] of Object.entries({usa:'US',can:'CA',gbr:'GB',england:'GB',scotland:'GB',wales:'GB','northern ireland':'GB',irl:'IE',ire:'IE',uae:'AE','hong kong':'HK','czech republic':'CZ',turkey:'TR',
+  'грузия':'GE','сша':'US','оаэ':'AE','ереван':'AM','тбилиси':'GE','батуми':'GE','белград':'RS','алматы':'KZ','астана':'KZ','ташкент':'UZ','лимассол':'CY','лимасол':'CY','минск':'BY'})) countryNames.set(name,codeName(code));
 
 const stateCodes=new Set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC'.split(' '));
 const stateName=/^(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming)$/i;

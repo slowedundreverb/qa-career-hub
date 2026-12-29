@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { countryOf } from './lib/country.mjs';
-import { articleTitle, cardsOfFailed, collectJobs, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen } from './update-jobs.mjs';
+import { articleTitle, cardsOfFailed, collectJobs, fetchText, jsonLdJobs, normalizeUrl, pageJobTitle, statedPlace, stillOpen, telegramJobs } from './update-jobs.mjs';
 
 // Counts the requests a site gets when it answers with these headers.
 async function requestsFor(headers, status = 429) {
@@ -187,4 +187,39 @@ test('when a career page refuses the bot, its vacancies whose own pages are clos
 
 test('a quick run stops at a company it does not know', async () => {
   await assert.rejects(collectJobs({ only: ['Siemens', 'Simens'] }), /Simens/);
+});
+
+test('Telegram: only open vacancies that are surely not in Russia become cards, with the employer\'s own link and place', async () => {
+  const today = new Date().toISOString(), old = new Date(Date.now() - 40 * 864e5).toISOString();
+  const post = (id, title, where, url, date = today) => `<div class="tgme_widget_message_wrap"><div data-post="qa/${id}"><div class="js-message_text" dir="auto">${title}<br/>Формат: ${where}<br/>Компания: Acme ${id}<br/>Откликнуться: <a href="${url}">тут</a></div><time datetime="${date}"></time></div></div>`;
+  const page = (title, body = '', ld = '') => `<h1>${title}</h1><p>${body}</p><a>Apply</a>${ld}`;
+  const link = 'https://updatecv.me/remote-jobs/';
+  const aggregator = (url, location, text = 'We test web products') => `${page('QA Engineer', text)}<script>push("{\\"primaryUrl\\":\\"${url}\\",\\"location\\":\\"${location}\\"}")</script>`;
+  const site = {
+    'https://t.me/s/qa': [post(11, 'QA Engineer', 'удалённо', 'https://acme.io/jobs/11'), post(12, 'QA Engineer', 'удалённо', 'https://acme.io/jobs/12-closed'), post(13, 'QA Engineer', 'удалённо', 'https://acme.io/jobs/13-to-list'),
+      post(14, 'QA Engineer', 'удалённо', 'https://acme.io/jobs/14-russian'), post(15, 'QA Engineer', 'офис (Москва)', 'https://acme.io/jobs/15'), post(16, 'QA Engineer', 'удалённо', `${link}16`), post(17, 'QA Engineer', 'удалённо', `${link}17`),
+      post(18, 'QA Engineer', 'удалённо', `${link}18`), post(19, 'QA Engineer', 'гибрид (Ереван)', `${link}19`), post(20, 'Python Developer', 'удалённо', 'https://acme.io/jobs/20'), post(21, 'QA Engineer', 'удалённо из Европы', 'https://down.example/jobs/21')].join(''),
+    'https://t.me/s/qa?before=11': post(10, 'QA Engineer', 'удалённо', 'https://acme.io/jobs/10', old),
+    'https://acme.io/jobs/11': page('Senior QA Engineer', 'We test web products', '<div data-texts="{&quot;a&quot;:&quot;&lt;b&gt;Sorry&lt;/b&gt; you left the job alerts, or this link has expired&quot;}"></div><script type="application/ld+json">{"@type":"JobPosting","title":"Senior QA Engineer","jobLocation":{"address":{"addressLocality":"Belgrade","addressCountry":"RS"}},"description":"Playwright"}</script>'),
+    'https://acme.io/jobs/13-to-list': page('Jobs at Acme'),
+    'https://acme.io/jobs/14-russian': page('QA Engineer', 'Ищем инженера по тестированию в московскую команду, оформление по трудовому договору'),
+    [`${link}16`]: aggregator('https://n-ix.example/jobs/16', 'Ukraine'), 'https://n-ix.example/jobs/16': `<li>Location</li><li>Bulgaria</li>${page('QA Engineer', 'We test games')}`,
+    [`${link}17`]: aggregator('https://down.example/jobs/17', 'Remote'),
+    [`${link}18`]: aggregator('https://hh.ru/vacancy/18', 'Remote'),
+    [`${link}19`]: aggregator('https://t.me/other/19', '', 'Тестирование мобильных приложений')
+  };
+  const read = async url => {
+    if (url.startsWith('https://down.example')) throw new Error('fetch failed');
+    if (!site[url]) throw new Error('404 Not Found');
+    return { text: site[url], url: url.endsWith('13-to-list') ? 'https://acme.io/jobs' : url };
+  };
+  const jobs = await telegramJobs({ type: 'telegram', company: 'Telegram', industry: 'Not specified', channels: ['qa'] }, { read, gap: 0 });
+  assert.deepEqual(jobs.map(j => [j.company, j.title, j.location, j.format, j.url]), [
+    ['Acme 11', 'Senior QA Engineer', 'Belgrade, RS', 'Remote', 'https://acme.io/jobs/11'],
+    ['Acme 16', 'QA Engineer', 'Ukraine', 'Remote', 'https://n-ix.example/jobs/16'],
+    ['Acme 17', 'QA Engineer', 'Remote', 'Remote', `${link}17`],
+    ['Acme 19', 'QA Engineer', 'Armenia', 'Hybrid', `${link}19`]
+  ]);
+  assert.ok(jobs.every(j => j.id.startsWith('telegram-') && j.source === 'Telegram · qa' && j.publishedAt === today));
+  await assert.rejects(telegramJobs({ channels: ['gone'] }, { read: async url => ({ text: '<html></html>', url }), gap: 0 }), /no posts/);
 });
